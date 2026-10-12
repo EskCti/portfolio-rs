@@ -1,0 +1,15 @@
+[package]
+name = "shared-kernel"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+async-trait = "0.1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+serde = { version = "1", features = ["derive"] }
+ammonia = "4"
+url = "2"
+
+[dev-dependencies]
+pretty_assertions = "1"
