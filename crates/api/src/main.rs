@@ -17,6 +17,9 @@ async fn main() -> anyhow::Result<()> {
     let settings = config::Settings::from_env()?;
     let db = sqlx::PgPool::connect(&settings.database_url).await?;
 
+    sqlx::migrate!("../../migrations").run(&db).await?;
+    tracing::info!("database migrations applied");
+
     let state = AppState { db };
     let app = router(state);
 
