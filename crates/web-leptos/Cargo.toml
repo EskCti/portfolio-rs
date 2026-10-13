@@ -1,0 +1,36 @@
+[package]
+name = "web-leptos"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "web-leptos"
+path = "src/main.rs"
+
+[dependencies]
+leptos = { version = "0.8" }
+leptos_meta = { version = "0.8" }
+leptos_router = { version = "0.8" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+shared-kernel = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+axum = { workspace = true }
+tokio = { workspace = true }
+tower = "0.5"
+tower-http = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+leptos_axum = "0.8"
+reqwest = { version = "0.12", features = ["json"] }
+async-trait = { workspace = true }
+cfg-if = "1"
+
+[features]
+default = ["ssr"]
+ssr = ["leptos/ssr", "leptos_meta/ssr", "leptos_router/ssr"]
+hydrate = ["leptos/hydrate"]

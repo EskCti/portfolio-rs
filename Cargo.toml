@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/shared-kernel", "crates/api"]
+members = ["crates/shared-kernel", "crates/api", "crates/web-leptos"]
 resolver = "2"
 
 [workspace.package]
@@ -21,3 +21,15 @@ async-trait = "0.1"
 thiserror = "2"
 anyhow = "1"
 shared-kernel = { path = "crates/shared-kernel" }
+
+[[workspace.metadata.leptos]]
+name = "web-leptos"
+bin-package = "web-leptos"
+lib-package = "web-leptos"
+site-root = "target/site"
+site-pkg-dir = "pkg"
+output-name = "web-leptos"
+bin-features = ["ssr"]
+lib-features = ["hydrate"]
+tailwind-input-file = "crates/web-leptos/style/main.css"
+
