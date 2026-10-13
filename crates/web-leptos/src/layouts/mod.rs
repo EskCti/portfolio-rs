@@ -1,1 +1,1 @@
-// AdminShell added by config-shared-web-leptos
+pub mod admin_shell;

@@ -3,7 +3,9 @@ use leptos_meta::*;
 use leptos_router::components::{Route, Router, Routes};
 use leptos_router::path;
 
+use crate::layouts::admin_shell::AdminShell;
 use crate::pages::dashboard::DashboardPage;
+use crate::pages::examples::ExamplesPage;
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
@@ -34,11 +36,12 @@ pub fn App() -> impl IntoView {
         <Stylesheet id="leptos" href="/pkg/web-leptos.css"/>
         <Title text="Portfólio EskCti"/>
         <Router>
-            <main class="min-h-screen bg-background text-foreground">
+            <AdminShell>
                 <Routes fallback=|| view! { <p class="p-8">"Página não encontrada"</p> }>
                     <Route path=path!("/") view=DashboardPage/>
+                    <Route path=path!("/examples") view=ExamplesPage/>
                 </Routes>
-            </main>
+            </AdminShell>
         </Router>
     }
 }
