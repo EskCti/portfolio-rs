@@ -11,5 +11,8 @@ serde = { version = "1", features = ["derive"] }
 ammonia = "4"
 url = "2"
 
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+uuid = { version = "1", features = ["v4", "serde", "js"] }
+
 [dev-dependencies]
 pretty_assertions = "1"
