@@ -22,10 +22,14 @@ impl ImageFileName {
             errors.push(DomainError::new("image file name is too long"));
         }
         if name.contains('/') || name.contains('\\') || name.contains("..") {
-            errors.push(DomainError::new("image file name must not contain path separators"));
+            errors.push(DomainError::new(
+                "image file name must not contain path separators",
+            ));
         }
         if name.starts_with('.') {
-            errors.push(DomainError::new("image file name must not start with a dot"));
+            errors.push(DomainError::new(
+                "image file name must not start with a dot",
+            ));
         }
         let ext = name.rsplit('.').next().unwrap_or("").to_lowercase();
         if name.contains('.') && !Self::ALLOWED_EXTENSIONS.contains(&ext.as_str()) {
@@ -94,7 +98,10 @@ mod tests {
     fn accepts_allowed_extensions() {
         for ext in ["png", "jpg", "jpeg", "gif", "webp", "PNG", "JPG"] {
             let name = format!("photo.{ext}");
-            assert!(ImageFileName::try_new(&name).is_ok(), "should accept {name}");
+            assert!(
+                ImageFileName::try_new(&name).is_ok(),
+                "should accept {name}"
+            );
         }
     }
 

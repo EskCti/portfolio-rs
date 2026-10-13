@@ -6,13 +6,37 @@ pub struct NavItem {
 
 pub fn main_nav_items() -> Vec<NavItem> {
     vec![
-        NavItem { label: "Painel", href: "/sistema/painel" },
-        NavItem { label: "Configurações", href: "/sistema/configuracoes" },
-        NavItem { label: "Banner", href: "/sistema/banner" },
-        NavItem { label: "Sobre", href: "/sistema/sobre" },
-        NavItem { label: "Serviços", href: "/sistema/servicos" },
-        NavItem { label: "Trabalhos", href: "/sistema/trabalhos" },
-        NavItem { label: "Equipe", href: "/sistema/equipe" },
-        NavItem { label: "Sair", href: "/" },
+        NavItem {
+            label: "Painel",
+            href: "/sistema/painel",
+        },
+        NavItem {
+            label: "Configurações",
+            href: "/sistema/configuracoes",
+        },
+        NavItem {
+            label: "Banner",
+            href: "/sistema/banner",
+        },
+        NavItem {
+            label: "Sobre",
+            href: "/sistema/sobre",
+        },
+        NavItem {
+            label: "Serviços",
+            href: "/sistema/servicos",
+        },
+        NavItem {
+            label: "Trabalhos",
+            href: "/sistema/trabalhos",
+        },
+        NavItem {
+            label: "Equipe",
+            href: "/sistema/equipe",
+        },
+        NavItem {
+            label: "Sair",
+            href: "/",
+        },
     ]
 }

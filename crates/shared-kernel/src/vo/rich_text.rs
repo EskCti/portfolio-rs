@@ -36,13 +36,7 @@ impl RichText {
         // div is allowed but not in the list above; include it here
         let mut builder = Builder::default();
         builder
-            .tags(
-                TAGS
-                    .iter()
-                    .copied()
-                    .chain(std::iter::once("div"))
-                    .collect(),
-            )
+            .tags(TAGS.iter().copied().chain(std::iter::once("div")).collect())
             .link_rel(Some("noopener noreferrer"))
             .url_schemes(["http", "https", "mailto"].into_iter().collect());
         builder.clean(html).to_string()
@@ -152,7 +146,8 @@ mod tests {
 
     #[test]
     fn strips_iframe() {
-        let rt = RichText::try_new(r#"<iframe src="https://evil.example"></iframe><p>ok</p>"#).unwrap();
+        let rt =
+            RichText::try_new(r#"<iframe src="https://evil.example"></iframe><p>ok</p>"#).unwrap();
         assert!(!rt.value().contains("iframe"));
         assert!(rt.value().contains("ok"));
     }

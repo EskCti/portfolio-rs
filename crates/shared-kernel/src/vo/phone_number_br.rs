@@ -7,7 +7,11 @@ pub struct PhoneNumberBr(String);
 
 impl PhoneNumberBr {
     pub fn try_new(raw: impl AsRef<str>) -> Result<Self> {
-        let mut digits: String = raw.as_ref().chars().filter(|c| c.is_ascii_digit()).collect();
+        let mut digits: String = raw
+            .as_ref()
+            .chars()
+            .filter(|c| c.is_ascii_digit())
+            .collect();
         // Accept inputs with the BR country code (55) and normalize it away.
         if digits.len() >= 12 && digits.starts_with("55") {
             digits = digits[2..].to_string();
