@@ -57,37 +57,37 @@
 
 **Tasks (inside-out)**:
 
-- [ ] `infra:fullstack` Orquestrar bootstrap full-stack Rust (~1h)
+- [x] `infra:fullstack` Orquestrar bootstrap full-stack Rust (~1h)
   - **Agent:** `Config Project Full-Stack`
   - **Prompt:** "Configure o projeto portfolio-rs com Backend Axum (Rust) e Frontend Leptos SSR no mesmo workspace Cargo, sem mobile. Docker e CI/CD no bootstrap. Usar OpenSpec com mudança bootstrap-portfolio-rs."
-- [ ] `infra:setup` Bootstrap do backend Axum (workspace Cargo) (~2h)
+- [x] `infra:setup` Bootstrap do backend Axum (workspace Cargo) (~2h)
   - **Agent:** `Config Project (Rust)`
   - **Prompt:** "Crie o Cargo workspace em ~/Projetos/EskCti/portfolio-rs com crates/shared-kernel, crates/api (Axum :4000, rota /health, layers) e crates/web-leptos como membro. Layout por módulo BC em crates/api/src/modules/<bc>/ conforme rust-namespace-layout."
-- [ ] `domain:shared` Criar shared kernel com primitivas e VOs de mídia (~3h)
+- [x] `domain:shared` Criar shared kernel com primitivas e VOs de mídia (~3h)
   - **Agent:** `Config Shared Core (Rust)`
   - **Prompt:** "Configure crates/shared-kernel: Result<T> = Result<T, Vec<DomainError>>, trait Entity base, VOs Email (lowercase), PhoneNumberBr (com whatsapp_link() → 55+dígitos), PersonName (1-50), RichText (HTML sanitizado allowlist de tags — DEC-P05), MediaMode (Image|Video), MediaRef (Image(ImageFileName)|Video(EmbedUrl) com invariante de coerência), ImageFileName (allowlist png|jpg|jpeg|gif|webp, MIME via finfo, nome gerado no servidor, placeholder sem-foto.jpg)."
-- [ ] `infra:migration` Configurar SQLx + Postgres e schemas por BC (~2h)
+- [x] `infra:migration` Configurar SQLx + Postgres e schemas por BC (~2h)
   - **Agent:** `Config SQLx (Rust)`
   - **Prompt:** "Configure SQLx + Postgres no compose do alvo com DATABASE_URL; crie migrations iniciais com schemas identity_access, site_settings, catalog, content_publishing, contact; sqlx::migrate! no boot da API; timezone UTC nos timestamptz."
-- [ ] `infra:setup` Bootstrap do app Leptos SSR (~2h)
+- [x] `infra:setup` Bootstrap do app Leptos SSR (~2h)
   - **Agent:** `Config Project (Leptos)`
   - **Prompt:** "Bootstrap crates/web-leptos com cargo-leptos e Tailwind v4 apontando para http://localhost:4000 (API_BASE_URL). Duas superfícies no mesmo app: rotas públicas (one-page) e /sistema (admin)."
-- [ ] `infra:shell-web` Shell admin Leptos (AdminShell) (~2h)
+- [x] `infra:shell-web` Shell admin Leptos (AdminShell) (~2h)
   - **Agent:** `Config Shared Web (Leptos)`
   - **Prompt:** "Inicialize o shared web Leptos (theme fuchsia, mode dark) e integre o AdminShell em app.rs: sidebar com links Configurações, Banner, Sobre, Serviços, Trabalhos, Equipe e Sair; topbar; placeholder de página de login em /sistema."
-- [ ] `infra:docker` Dockerfiles multi-stage de produção (~1h)
+- [x] `infra:docker` Dockerfiles multi-stage de produção (~1h)
   - **Agent:** `Config Docker (Rust)`
   - **Prompt:** "Crie Dockerfiles multi-stage para api Axum e app Leptos (SSR) + docker-compose.prod.yml com Postgres; healthchecks; imagens finais sem toolchain."
-- [ ] `infra:cicd` Pipeline CI/CD GitHub Actions (~2h)
+- [x] `infra:cicd` Pipeline CI/CD GitHub Actions (~2h)
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "CI em PR: cargo fmt --check, cargo clippy --workspace -- -D warnings, cargo test --workspace, gate coverage ≥95% domain+application via cargo llvm-cov, job arch-lint verificando deps do workspace (domain só depende de shared-kernel) e job memory-check. CD em main: build Docker."
-- [ ] `test:e2e` Smoke E2E do bootstrap (~1h)
+- [x] `test:e2e` Smoke E2E do bootstrap (~1h)
   - **Agent:** `E2E Tests (Rust)`
   - **Prompt:** "Crie E2E com tower::oneshot/reqwest: GET /health retorna 200 e rotas /sistema e / respondem (shell/home placeholder). Smoke de composição docker compose up + curl."
 - [ ] `quality:ci-verify` Validar pipeline CI verde (~30min)
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "Push de PR de bootstrap: validar fmt, clippy -D warnings, test, coverage e arch-lint verdes. Corrigir falhas."
-- [ ] `quality:memory-leak` Verificar vazamento de memória (~30min)
+- [x] `quality:memory-leak` Verificar vazamento de memória (~30min)
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "Rode bash config-cicd-rs/scripts/check-memory-rs.sh após test:e2e. Corrija Arc/tasks/pools se houver vazamento. Confirme job memory-check no CI."
 
