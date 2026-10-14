@@ -114,4 +114,10 @@ mod tests {
         let err = Email::try_from("invalid".to_string()).unwrap_err();
         assert!(err.contains("local@domain"));
     }
+
+    #[test]
+    fn try_from_string_ok() {
+        let email = Email::try_from("User@Example.com".to_string()).unwrap();
+        assert_eq!(email.value(), "user@example.com");
+    }
 }

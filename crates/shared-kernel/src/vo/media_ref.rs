@@ -134,4 +134,16 @@ mod tests {
         assert_eq!(image_ref().as_str(), "foto.png");
         assert_eq!(video_ref().as_str(), "https://www.youtube.com/watch?v=abc");
     }
+
+    #[test]
+    fn embed_url_display_writes_value() {
+        let url = EmbedUrl::try_new("https://youtu.be/abc").unwrap();
+        assert_eq!(url.to_string(), "https://youtu.be/abc");
+    }
+
+    #[test]
+    fn embed_url_value_returns_inner() {
+        let url = EmbedUrl::try_new("https://youtu.be/abc").unwrap();
+        assert_eq!(url.value(), "https://youtu.be/abc");
+    }
 }

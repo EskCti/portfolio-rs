@@ -133,4 +133,16 @@ mod tests {
         let err = PhoneNumberBr::try_from("abc".to_string()).unwrap_err();
         assert!(err.contains("10 digits"));
     }
+
+    #[test]
+    fn display_writes_stored_value() {
+        let phone = PhoneNumberBr::try_new("(11) 98765-4321").unwrap();
+        assert_eq!(phone.to_string(), phone.digits());
+    }
+
+    #[test]
+    fn try_from_string_ok() {
+        let phone = PhoneNumberBr::try_from("11987654321".to_string()).unwrap();
+        assert_eq!(phone.digits(), "11987654321");
+    }
 }

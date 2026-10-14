@@ -149,4 +149,28 @@ mod tests {
         let err = ImageFileName::try_from("x.svg".to_string()).unwrap_err();
         assert!(err.contains("extension"));
     }
+
+    #[test]
+    fn rejects_too_long() {
+        let long = format!("{}.png", "a".repeat(300));
+        assert!(ImageFileName::try_new(long).is_err());
+    }
+
+    #[test]
+    fn extension_none_when_no_dot() {
+        let img = ImageFileName::try_new("fotografia").unwrap();
+        assert_eq!(img.extension(), None);
+    }
+
+    #[test]
+    fn display_writes_value() {
+        let img = ImageFileName::try_new("photo.png").unwrap();
+        assert_eq!(img.to_string(), "photo.png");
+    }
+
+    #[test]
+    fn try_from_string_ok() {
+        let img = ImageFileName::try_from("photo.png".to_string()).unwrap();
+        assert_eq!(img.value(), "photo.png");
+    }
 }

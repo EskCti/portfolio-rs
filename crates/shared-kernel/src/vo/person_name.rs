@@ -94,4 +94,16 @@ mod tests {
         let err = PersonName::try_from("".to_string()).unwrap_err();
         assert!(err.contains("empty"));
     }
+
+    #[test]
+    fn display_writes_value() {
+        let name = PersonName::try_new("Ada Lovelace").unwrap();
+        assert_eq!(name.to_string(), "Ada Lovelace");
+    }
+
+    #[test]
+    fn try_from_string_ok() {
+        let name = PersonName::try_from("Ada Lovelace".to_string()).unwrap();
+        assert_eq!(name.value(), "Ada Lovelace");
+    }
 }

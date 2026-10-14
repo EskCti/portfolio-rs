@@ -55,4 +55,17 @@ mod tests {
         assert_eq!(MediaMode::Image.as_str(), "image");
         assert_eq!(MediaMode::Video.as_str(), "video");
     }
+
+    #[test]
+    fn from_legacy_trims_and_lowercases() {
+        assert_eq!(MediaMode::from_legacy("  Imagem  "), Some(MediaMode::Image));
+        assert_eq!(MediaMode::from_legacy("IMAGE"), Some(MediaMode::Image));
+        assert_eq!(MediaMode::from_legacy("Vídeo"), Some(MediaMode::Video));
+    }
+
+    #[test]
+    fn display_matches_as_str() {
+        assert_eq!(MediaMode::Image.to_string(), "image");
+        assert_eq!(MediaMode::Video.to_string(), "video");
+    }
 }

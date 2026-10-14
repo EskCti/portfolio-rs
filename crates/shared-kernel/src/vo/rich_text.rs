@@ -151,4 +151,35 @@ mod tests {
         assert!(!rt.value().contains("iframe"));
         assert!(rt.value().contains("ok"));
     }
+
+    #[test]
+    fn display_writes_sanitized_value() {
+        let rt = RichText::try_new("<p>oi</p>").unwrap();
+        assert_eq!(rt.to_string(), "<p>oi</p>");
+    }
+
+    #[test]
+    fn non_empty_is_not_empty() {
+        let rt = RichText::try_new("<p>x</p>").unwrap();
+        assert!(!rt.is_empty());
+    }
+
+    #[test]
+    fn whitespace_only_is_empty() {
+        let rt = RichText::try_new("   ").unwrap();
+        assert!(rt.is_empty());
+    }
+
+    #[test]
+    fn try_from_string_ok() {
+        let rt = RichText::try_from("<p>oi</p>".to_string()).unwrap();
+        assert_eq!(rt.value(), "<p>oi</p>");
+    }
+
+    #[test]
+    fn try_from_string_err_joins_messages() {
+        let long = "a".repeat(RichText::MAX_LEN + 1);
+        let err = RichText::try_from(long).unwrap_err();
+        assert!(err.contains("must not exceed"));
+    }
 }
