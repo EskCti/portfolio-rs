@@ -1,0 +1,12 @@
+target
+.git
+.env
+.env.*
+*.log
+node_modules
+docs
+openspec
+.opencode
+crates/web-leptos/pkg
+docker-compose*.yml
+Dockerfile.*
