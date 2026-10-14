@@ -70,6 +70,7 @@ dependencies = [
  "sqlx",
  "testcontainers",
  "tokio",
+ "tower",
  "tower-http",
  "tracing",
  "tracing-subscriber",
