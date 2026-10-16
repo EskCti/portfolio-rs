@@ -113,10 +113,20 @@ requisito → análise → planejamento → desenvolvimento → testes → commi
 | Label de triagem | `ready-for-agent` |
 | Bloqueios | texto no corpo da issue |
 | Jira project | — |
-| GitHub repo | `EskCti/portfolio-rs` |
+| GitHub repo | `EskCti/portfolio-rs` (privado) |
+| GitHub Projects | nº 2 — "Portfolio EskCti (Rust)" (`PVT_kwDOB-q1qM4BnYwp`) |
 
 **Fluxo**: OpenSpec é canônico → `openspec-sync-issues` (usando `gh`) espelha change → issue e fecha no archive.
 Profile detalhado: `docs/planning/portfolio/tracker-profile.md`.
+
+**Fluxo de status** (quem transiciona é quem dispara o evento; IDs no tracker-profile):
+
+| Evento OpenSpec | Status da issue |
+|---|---|
+| Change proposta + sync | Backlog |
+| `opsx-apply` inicia | Em desenvolvimento |
+| PR aberto / CI validando | Revisão |
+| Archive (DoD satisfeito, merge feito) | Concluído + fechar (`state_reason=completed`) |
 
 ## Definição de pronto
 

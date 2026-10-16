@@ -1,0 +1,21 @@
+{
+  "bootstrap-portfolio-rs": {
+    "tracker": "github",
+    "repo": "EskCti/portfolio-rs",
+    "issue": 1,
+    "issue_url": "https://github.com/EskCti/portfolio-rs/issues/1",
+    "project": {
+      "number": 2,
+      "id": "PVT_kwDOB-q1qM4BnYwp",
+      "item_id": "PVTI_lADOB-q1qM4BnYwpzhBUX1I",
+      "status_field_id": "PVTSSF_lADOB-q1qM4BnYwpzhl9oRY",
+      "status_options": {
+        "backlog": "f75ad846",
+        "in_development": "47fc9ee4",
+        "review": "92fa7b65",
+        "done": "98236657"
+      }
+    },
+    "status": "in_development"
+  }
+}
