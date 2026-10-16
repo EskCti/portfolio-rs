@@ -84,7 +84,7 @@
 - [x] `test:e2e` Smoke E2E do bootstrap (~1h)
   - **Agent:** `E2E Tests (Rust)`
   - **Prompt:** "Crie E2E com tower::oneshot/reqwest: GET /health retorna 200 e rotas /sistema e / respondem (shell/home placeholder). Smoke de composição docker compose up + curl."
-- [ ] `quality:ci-verify` Validar pipeline CI verde (~30min)
+- [x] `quality:ci-verify` Validar pipeline CI verde (~30min)
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "Push de PR de bootstrap: validar fmt, clippy -D warnings, test, coverage e arch-lint verdes. Corrigir falhas."
 - [x] `quality:memory-leak` Verificar vazamento de memória (~30min)

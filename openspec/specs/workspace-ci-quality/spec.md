@@ -1,6 +1,10 @@
-# Delta Spec — workspace-ci-quality
+# Workspace CI Quality
 
-## ADDED Requirements
+## Purpose
+
+Pipeline de qualidade do repositório: gates de CI em PR, fronteiras de dependência, imagens Docker multi-stage e smoke E2E do bootstrap.
+
+## Requirements
 
 ### Requirement: Pipeline CI em PR
 O repositório SHALL ter workflow GitHub Actions que, em PR, executa `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` e o gate de cobertura ≥95% em `domain`+`application` via `cargo llvm-cov`.
