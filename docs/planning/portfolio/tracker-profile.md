@@ -15,8 +15,33 @@
 | Label de triagem | `ready-for-agent` |
 | Bloqueios | texto no corpo da issue (sem relação nativa) |
 | Jira project | — |
-| GitHub repo | `EskCti/portfolio-rs` |
-| GitHub Projects | criar via `gh project` quando necessário; campo `project` preenchido após criação |
+| GitHub repo | `EskCti/portfolio-rs` (privado; provisionado em 2026-10-16) |
+| GitHub Projects | **nº 2** — "Portfolio EskCti (Rust)" (`PVT_kwDOB-q1qM4BnYwp`), linkado ao repo |
+
+## Provisionamento (feito em 2026-10-16)
+
+| Recurso | Valor / ID |
+|---|---|
+| Repo | `EskCti/portfolio-rs` (privado) |
+| Project | nº 2, id `PVT_kwDOB-q1qM4BnYwp` |
+| Campo Status | `PVTSSF_lADOB-q1qM4BnYwpzhl9oRY` |
+| Opção Backlog | `f75ad846` |
+| Opção Em desenvolvimento | `47fc9ee4` |
+| Opção Revisão | `92fa7b65` |
+| Opção Concluído | `98236657` |
+| Labels | `openspec`, `openspec:<change>` |
+| ID map | `.openspec-sync.json` na raiz |
+
+## Fluxo de status (ciclo de vida)
+
+| Evento OpenSpec | Status da issue | Quem transiciona |
+|---|---|---|
+| Change proposta + sync | Backlog | `openspec-sync-issues` |
+| `opsx-apply` inicia | Em desenvolvimento | `openspec-sync-issues` (início do apply) |
+| PR aberto / CI validando | Revisão | agente, ao abrir o PR |
+| Archive (DoD OK, merge) | Concluído + fechar (`state_reason=completed`) | `openspec-sync-issues` (Fase 5) |
+
+Roadmap dos épicos (EP-000…EP-006) vive como **itens draft** do Project nº 2 em Backlog; cada épico vira issue quando sua change for proposta.
 
 ## Bloco `tracking` (referência para `skills.config.json` / openspec-sync-issues)
 
@@ -34,7 +59,13 @@ tracking:
     embed_artifacts: true
     triage_labels: [ready-for-agent]
     native_blocking: false
-    project: ""
+    project: "2"
+    status_field_id: PVTSSF_lADOB-q1qM4BnYwpzhl9oRY
+    status_options:
+      backlog: f75ad846
+      in_development: 47fc9ee4
+      review: 92fa7b65
+      done: 98236657
 ```
 
 ## Fluxo
