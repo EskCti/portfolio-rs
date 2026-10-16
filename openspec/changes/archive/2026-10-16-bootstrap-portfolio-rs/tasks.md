@@ -37,6 +37,6 @@
 
 ## 6. Qualidade e fechamento
 
-- [ ] 6.1 Validar pipeline CI verde em PR de bootstrap
+- [x] 6.1 Validar pipeline CI verde em PR de bootstrap
 - [x] 6.2 Rodar check de memória pós-E2E e corrigir vazamentos se houver
-- [ ] 6.3 Marcar tasks concluídas no backlog US-000 e arquivar change (`opsx-archive`)
+- [x] 6.3 Marcar tasks concluídas no backlog US-000 e arquivar change (`opsx-archive`)

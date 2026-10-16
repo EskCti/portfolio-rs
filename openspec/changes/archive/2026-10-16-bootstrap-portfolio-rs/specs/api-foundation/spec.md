@@ -1,5 +1,9 @@
 # Delta Spec — api-foundation
 
+## Purpose
+
+Contrato de fundação da API Axum: healthcheck, configuração por ambiente, migrations no boot e layout de módulos por Bounded Context.
+
 ## ADDED Requirements
 
 ### Requirement: Healthcheck HTTP

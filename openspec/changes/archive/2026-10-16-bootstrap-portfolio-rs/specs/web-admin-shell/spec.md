@@ -1,5 +1,9 @@
 # Delta Spec — web-admin-shell
 
+## Purpose
+
+Shell do frontend Leptos SSR servindo a one-page pública e o painel admin sob `/sistema`, com AdminShell e login placeholder até EP-001.
+
 ## ADDED Requirements
 
 ### Requirement: Duas superfícies no mesmo app SSR

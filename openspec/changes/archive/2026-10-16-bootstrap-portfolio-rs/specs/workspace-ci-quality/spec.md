@@ -1,5 +1,9 @@
 # Delta Spec — workspace-ci-quality
 
+## Purpose
+
+Pipeline de qualidade do repositório: gates de CI em PR, fronteiras de dependência, imagens Docker multi-stage e smoke E2E do bootstrap.
+
 ## ADDED Requirements
 
 ### Requirement: Pipeline CI em PR

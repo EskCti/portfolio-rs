@@ -1,5 +1,9 @@
 # Delta Spec — shared-kernel
 
+## Purpose
+
+Primitivas de domínio compartilhadas por todos os BCs: `Result` com lista de erros, traits base (Entity, ValueObject, UseCase) e os VOs comuns do DEC-006.
+
 ## ADDED Requirements
 
 ### Requirement: Result acumula lista de erros de domínio
