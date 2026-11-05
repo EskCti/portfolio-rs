@@ -28,6 +28,14 @@ pub fn SidebarMenu(open: RwSignal<bool>) -> impl IntoView {
                         </A>
                     }
                 />
+                <form method="post" action="/auth/logout" class="mt-2">
+                    <button
+                        r#type="submit"
+                        class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
+                    >
+                        "Sair"
+                    </button>
+                </form>
             </nav>
         </aside>
         <Show when=move || open.get()>
