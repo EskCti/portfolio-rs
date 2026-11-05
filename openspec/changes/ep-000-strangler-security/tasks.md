@@ -31,7 +31,7 @@
 - [x] 5.4 P8 — recuperação por token de uso único com expiração, sem enviar senha em claro — verificar token expirado e token reutilizado recusados
 - [x] 5.5 Remover a senha do form de configurações do painel — verificar que nenhum campo expõe a senha
 - [x] 5.6 Smoke manual pós-patches (login, CRUD banner, exclusão, contato, recuperação de senha) — verificar evidências registradas
-- [ ] 5.7 Registrar commits dos patches e checklist de rollback por `git revert` com data de aplicação (PEND-M003/PEND-015) — verificar documentação na issue
+- [x] 5.7 Registrar commits dos patches e checklist de rollback por `git revert` com data de aplicação (PEND-M003/PEND-015) — verificar documentação na issue
 
 ## 6. Fechamento
 

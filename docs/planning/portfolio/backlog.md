@@ -164,7 +164,7 @@
 - [x] `test:e2e` Smoke manual pós-patches (~1h)
   - **Agent:** `E2E Tests (Rust)`
   - **Prompt:** "Roteiro de verificação curl+navegador: login OK/falha, CRUD banner completo, exclusão, form contato, recuperação de senha com token; endpoints AJAX sem cookie → 401; queries com aspas não quebram. Registrar evidências."
-- [ ] `quality:ci-verify` Registrar verificação e rollback (~30min)
+- [x] `quality:ci-verify` Registrar verificação e rollback (~30min)
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "Documentar commits dos patches no legado com mensagem convencional, checklist de rollback por git revert e data de aplicação (fechando PEND-M003/PEND-015 com evidência)."
 
