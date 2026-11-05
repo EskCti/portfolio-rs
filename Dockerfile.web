@@ -23,12 +23,16 @@ COPY package.json package-lock.json ./
 COPY crates/shared-kernel/Cargo.toml crates/shared-kernel/Cargo.toml
 COPY crates/api/Cargo.toml crates/api/Cargo.toml
 COPY crates/web-leptos/Cargo.toml crates/web-leptos/Cargo.toml
+COPY crates/migration-tool/Cargo.toml crates/migration-tool/Cargo.toml
 
-RUN mkdir -p crates/shared-kernel/src crates/api/src crates/web-leptos/src \
+RUN mkdir -p crates/shared-kernel/src crates/api/src crates/web-leptos/src crates/migration-tool/src \
   && printf 'pub fn placeholder() {}\n' > crates/shared-kernel/src/lib.rs \
   && printf 'fn main() {}\n' > crates/api/src/main.rs \
+  && printf '' > crates/api/src/lib.rs \
   && printf 'fn main() {}\n' > crates/web-leptos/src/main.rs \
-  && printf '' > crates/web-leptos/src/lib.rs
+  && printf '' > crates/web-leptos/src/lib.rs \
+  && printf 'fn main() {}\n' > crates/migration-tool/src/main.rs \
+  && printf '' > crates/migration-tool/src/lib.rs
 
 RUN npm ci
 
@@ -55,6 +59,7 @@ COPY --from=builder /workspace/target/site /app/site
 
 ENV LEPTOS_SITE_ROOT=/app/site \
     LEPTOS_SITE_PKG_DIR=pkg \
+    LEPTOS_SITE_ADDR=0.0.0.0:3000 \
     SITE_ADDR=0.0.0.0:3000
 
 USER app

@@ -49,11 +49,14 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
+      - name: Check migration-tool
+        run: cargo check -p migration-tool
+
       - name: Coverage gate (domain + application ≥95%)
         run: |
           cargo install cargo-llvm-cov --locked
           cargo llvm-cov --workspace --fail-under-lines 95 \
-            --ignore-filename-regex '(tests/|main\.rs|config\.rs|infrastructure/|interfaces/|web-leptos/src/(app|main)\.rs|web-leptos/src/(pages|layouts|components|shared)/)'
+            --ignore-filename-regex '(tests/|main\.rs|config\.rs|infrastructure/|interfaces/|web-leptos/src/(app|main)\.rs|web-leptos/src/(pages|layouts|components|shared)/|web-leptos/src/features/[^/]+/(page|form|handlers|http_repository)\.rs|migration-tool/)'
 
   infra-smoke:
     runs-on: ubuntu-latest
@@ -86,5 +89,10 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Memory leak check (LeakSanitizer)
+      - name: Memory leak check (LeakSanitizer) — API
+        run: bash scripts/check-memory-rs.sh
+
+      - name: Memory leak check (LeakSanitizer) — migration-tool
+        env:
+          MEMORY_CHECK_PACKAGE: migration-tool
         run: bash scripts/check-memory-rs.sh

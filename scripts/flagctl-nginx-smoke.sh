@@ -14,6 +14,10 @@ export NGINX_TEST_CMD=true
 export NGINX_RELOAD_CMD=true
 
 cp -r "$ROOT/nginx/strangler" "$TMP/strangler"
+# O smoke é determinístico: parte de todas as flags off, independente do estado local.
+awk -F'\t' -v OFS='\t' '$1 !~ /^#/ && $1 != "flag" { $2 = "off" } { print }' \
+  "$TMP/strangler/flags.tsv" >"$TMP/flags.tsv"
+mv "$TMP/flags.tsv" "$TMP/strangler/flags.tsv"
 mkdir -p "$TMP/conf.d"
 
 cat >"$TMP/nginx.conf" <<'EOF'
@@ -41,6 +45,7 @@ nginx_test() {
     -v "$TMP/nginx.conf:/etc/nginx/nginx.conf:ro" \
     -v "$TMP/conf.d:/etc/nginx/strangler:ro" \
     --add-host rust-api:127.0.0.1 \
+    --add-host rust-web:127.0.0.1 \
     nginx:alpine nginx -t >/dev/null
 }
 
