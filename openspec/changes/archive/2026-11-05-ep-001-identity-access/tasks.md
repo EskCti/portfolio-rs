@@ -73,4 +73,4 @@
 - [x] 9.7 Expor o web como `rust-web` na rede `portfolio-shared` e adicionar `location ^~ /auth/` no nginx legado (logout GET incluso) — verificar `/sistema/` e `/auth/login` via nginx
 - [x] 9.8 Executar `flagctl on FF_AUTH` com checklist de 7 dias, `grep` sem leitura de `config.senha` e rollback `flagctl off` documentado — verificar evidências do cutover
 - [x] 9.9 Atualizar o backlog (US-003..US-006) e sincronizar as tasks com a issue/tracker — verificar checkboxes e status
-- [ ] 9.10 No archive, atualizar o Purpose da spec `web-admin-shell` (placeholder → login real) — verificar `openspec validate --specs --strict`
+- [x] 9.10 No archive, atualizar o Purpose da spec `web-admin-shell` (placeholder → login real) — verificar `openspec validate --specs --strict`
