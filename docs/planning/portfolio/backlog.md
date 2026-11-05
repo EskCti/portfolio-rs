@@ -209,52 +209,52 @@
 
 **Tasks (inside-out)**:
 
-- [ ] `infra:setup` Scaffold do módulo identity-access (~1h)
+- [x] `infra:setup` Scaffold do módulo identity-access (~1h)
   - **Agent:** `Config New Module (Rust)`
   - **Prompt:** "Crie o módulo crates/api/src/modules/identity-access/ com camadas domain/application/infrastructure/interfaces::http vazias conforme rust-namespace-layout."
-- [ ] `domain:vo` Criar VOs PasswordHash, SessionToken, PasswordResetToken (~2h)
+- [x] `domain:vo` Criar VOs PasswordHash, SessionToken, PasswordResetToken (~2h)
   - **Agent:** `Core Value Object (Rust)`
   - **Prompt:** "Crie PasswordHash (Argon2id hash/verify; proibido armazenar/comparar texto puro — INV-IA-1), SessionToken (token opaco aleatório, expiração) e PasswordResetToken (32 bytes, uso único, expiração) em identity-access::domain."
-- [ ] `domain:entity` Criar entidade AdminUser (~2h)
+- [x] `domain:entity` Criar entidade AdminUser (~2h)
   - **Agent:** `Core Entity (Rust)`
   - **Prompt:** "Crie a entidade AdminUser (aggregate root): id UUID, email: Email, password_hash: PasswordHash, reset_token: Option<PasswordResetToken>, reset_expires_at, status. Método Create() com Result<T>. Exatamente 1 admin ativo (INV-IA-3)."
-- [ ] `domain:repository` Criar ports AdminUserRepository e PasswordResetTokenRepository (~1h)
+- [x] `domain:repository` Criar ports AdminUserRepository e PasswordResetTokenRepository (~1h)
   - **Agent:** `Core Repository (Rust)`
   - **Prompt:** "Crie traits async_trait: AdminUserRepository {find_by_email, find_by_id, save, update_password, attach_reset_token} e PasswordResetTokenRepository {store, consume} em domain/ports."
-- [ ] `app:dto` Criar LoginInput/Output e SessionOutDto (~1h)
+- [x] `app:dto` Criar LoginInput/Output e SessionOutDto (~1h)
   - **Agent:** `Core DTO (Rust)`
   - **Prompt:** "Crie LoginInDto {email, password} e LoginOutDto {session_token, expires_at} para AuthenticateAdmin."
-- [ ] `app:usecase` Criar AuthenticateAdmin (~2h)
+- [x] `app:usecase` Criar AuthenticateAdmin (~2h)
   - **Agent:** `Core Use Case (Rust)`
   - **Prompt:** "Crie AuthenticateAdminUseCase: normaliza email, busca AdminUser, verifica Argon2id, gera SessionToken, retorna LoginOutDto ou DomainError::InvalidCredentials (mensagem genérica — INV-IA-2)."
-- [ ] `infra:migration` Migration admin_user + índices (~1h)
+- [x] `infra:migration` Migration admin_user + índices (~1h)
   - **Agent:** `Config SQLx (Rust)`
   - **Prompt:** "Crie migration identity_access: tabela admin_user (id uuid pk, email varchar(50) unique not null, password_hash text not null, reset_token, reset_expires_at, status, created_at/updated_at timestamptz UTC) e tabela password_reset_token."
-- [ ] `infra:persistence` AdminUserRepositorySqlx + PasswordResetTokenRepositorySqlx (~2h)
+- [x] `infra:persistence` AdminUserRepositorySqlx + PasswordResetTokenRepositorySqlx (~2h)
   - **Agent:** `Backend Data (Rust)`
   - **Prompt:** "Implemente os repositórios SQLx nos schemas identity_access; Dbo separado do domínio com mapeadores ToDomain/FromDomain; consume do token marca uso único transacionalmente."
-- [ ] `infra:persistence` Import inicial da credencial via legacy-import (~1h)
+- [x] `infra:persistence` Import inicial da credencial via legacy-import (~1h)
   - **Agent:** `Backend Data (Rust)`
   - **Prompt:** "Adicione ao legacy-import a fase 1: lê config.email/config.senha pelo LegacyCredentialAdapter/Mapper, normaliza lowercase, hasheia Argon2id no ato, grava admin_user; relata exceção se e-mail inválido. Texto puro nunca persiste."
-- [ ] `interface:controller` POST /api/auth/login + middleware de sessão + session/verify (~2h)
+- [x] `interface:controller` POST /api/auth/login + middleware de sessão + session/verify (~2h)
   - **Agent:** `Backend Controller (Rust)`
   - **Prompt:** "Crie rotas: POST /api/auth/login (AuthenticateAdmin, seta cookie httpOnly/secure rs_session), middleware Axum de sessão aplicado a /sistema/painel/* (redirect /sistema/ sem sessão) e GET /api/auth/session/verify protegido por segredo (ponte com o guard PHP P1)."
-- [ ] `interface:entity` Criar LoginVm no Leptos (~1h)
+- [x] `interface:entity` Criar LoginVm no Leptos (~1h)
   - **Agent:** `Frontend Entity (Leptos)`
   - **Prompt:** "Crie LoginVm { email, password } com Result compartilhado, espelhando o LoginInDto do backend, em web-leptos entity."
-- [ ] `interface:usecase` Criar LoginUseCase no Leptos (~1h)
+- [x] `interface:usecase` Criar LoginUseCase no Leptos (~1h)
   - **Agent:** `Frontend UseCase (Leptos)`
   - **Prompt:** "Crie LoginUseCase injetando IAuthRepository; retorna Result e trata 401 como erro de credenciais."
-- [ ] `interface:repository` Criar AuthHttpRepository no Leptos (~1h)
+- [x] `interface:repository` Criar AuthHttpRepository no Leptos (~1h)
   - **Agent:** `Frontend Repository (Leptos)`
   - **Prompt:** "Crie AuthHttpRepository implementando IAuthRepository: POST /api/auth/login preservando o corpo JSON {errors:[...]}; map DTO→Vm; catch → Result.err."
-- [ ] `interface:page` Criar página de login /sistema (~2h)
+- [x] `interface:page` Criar página de login /sistema (~2h)
   - **Agent:** `Frontend Page (Leptos)`
   - **Prompt:** "Crie a página /sistema com card de login (logo, email, senha, botão Login, link Recuperar Senha) dentro do AdminShell; sucesso → redirect /sistema/painel; erro → mensagem inline."
-- [ ] `interface:form-web` Criar LoginForm (~1h)
+- [x] `interface:form-web` Criar LoginForm (~1h)
   - **Agent:** `Frontend Form (Leptos)`
   - **Prompt:** "Crie LoginForm com validação client (email required, senha required) injetando LoginUseCase; exibe erros de negócio do Result (sem alert JS)."
-- [ ] `test:unit-web` Testes do LoginUseCase Leptos (~1h)
+- [x] `test:unit-web` Testes do LoginUseCase Leptos (~1h)
   - **Agent:** `Frontend UseCase (Leptos)`
   - **Prompt:** "Crie testes do LoginUseCase com AuthRepository mockado: sucesso, 401 e falha de rede → Result.err."
 
@@ -284,19 +284,19 @@
 
 **Tasks (inside-out)**:
 
-- [ ] `app:usecase` Criar LogoutUseCase (~1h)
+- [x] `app:usecase` Criar LogoutUseCase (~1h)
   - **Agent:** `Core Use Case (Rust)`
   - **Prompt:** "Crie LogoutUseCase que invalida a sessão atual do token (repositório de sessão) e prepara limpeza do cookie."
-- [ ] `interface:controller` POST /api/auth/logout (~1h)
+- [x] `interface:controller` POST /api/auth/logout (~1h)
   - **Agent:** `Backend Controller (Rust)`
   - **Prompt:** "Crie POST /api/auth/logout (autenticado): chama LogoutUseCase, expira cookie rs_session, 204."
-- [ ] `interface:usecase` LogoutUseCase Leptos (~1h)
+- [x] `interface:usecase` LogoutUseCase Leptos (~1h)
   - **Agent:** `Frontend UseCase (Leptos)`
   - **Prompt:** "Crie LogoutUseCase frontend chamando IAuthRepository::logout e redirecionando para /sistema/."
-- [ ] `interface:repository` Extender AuthHttpRepository com logout (~1h)
+- [x] `interface:repository` Extender AuthHttpRepository com logout (~1h)
   - **Agent:** `Frontend Repository (Leptos)`
   - **Prompt:** "Adicione logout() ao AuthHttpRepository: POST /api/auth/logout; tratar falha como erro recuperável."
-- [ ] `test:unit-web` Testes do LogoutUseCase Leptos (~30min)
+- [x] `test:unit-web` Testes do LogoutUseCase Leptos (~30min)
   - **Agent:** `Frontend UseCase (Leptos)`
   - **Prompt:** "Teste logout com repo mockado: sucesso redireciona; falha exibe estado de erro."
 
@@ -331,49 +331,49 @@
 
 **Tasks (inside-out)**:
 
-- [ ] `domain:entity` Estender AdminUser com attach/consume de reset (~1h)
+- [x] `domain:entity` Estender AdminUser com attach/consume de reset (~1h)
   - **Agent:** `Core Entity (Rust)`
   - **Prompt:** "Adicione a AdminUser os métodos request_reset(token) e confirm_reset(new_hash) invalidando token anterior e emitindo PasswordResetRequested/PasswordResetCompleted (3 domain events)."
-- [ ] `app:dto` Criar DTOs de reset (~1h)
+- [x] `app:dto` Criar DTOs de reset (~1h)
   - **Agent:** `Core DTO (Rust)`
   - **Prompt:** "Crie PasswordResetRequestInDto {email} e PasswordResetConfirmInDto {token, new_password}."
-- [ ] `app:usecase` Criar RequestPasswordReset (~2h)
+- [x] `app:usecase` Criar RequestPasswordReset (~2h)
   - **Agent:** `Core Use Case (Rust)`
   - **Prompt:** "Crie RequestPasswordResetUseCase: resposta sempre genérica (INV-IA-2); se e-mail existir, gera token, persiste e despacha e-mail via MailerPort com link de reset. Nunca logar o token."
-- [ ] `app:usecase` Criar ConfirmPasswordReset (~2h)
+- [x] `app:usecase` Criar ConfirmPasswordReset (~2h)
   - **Agent:** `Core Use Case (Rust)`
   - **Prompt:** "Crie ConfirmPasswordResetUseCase: valida/consome token (uso único, expiração), hasheia nova senha Argon2id, atualiza AdminUser, emite PasswordResetCompleted."
-- [ ] `infra:migration` Ajustes de colunas de reset (~1h)
+- [x] `infra:migration` Ajustes de colunas de reset (~1h)
   - **Agent:** `Config SQLx (Rust)`
   - **Prompt:** "Garanta colunas reset_token/reset_expires_at em admin_user e tabela password_reset_token com uso único (índice + constraint)."
-- [ ] `infra:persistence` Estender repositórios para reset (~1h)
+- [x] `infra:persistence` Estender repositórios para reset (~1h)
   - **Agent:** `Backend Data (Rust)`
   - **Prompt:** "Implemente attach_reset_token e consume (transacional, marca usado) em AdminUserRepositorySqlx/PasswordResetTokenRepositorySqlx."
-- [ ] `infra:persistence` Adapter MailerPort (SMTP) (~2h)
+- [x] `infra:persistence` Adapter MailerPort (SMTP) (~2h)
   - **Agent:** `Backend Data (Rust)`
   - **Prompt:** "Crie MailerPort no domínio Contact/Identity (port compartilhada) e adapter SMTP/TLS configurável por env (PEND-002 — provider a definir; usar lettre). Logar falhas (INV-CT-2 aplicável)."
-- [ ] `interface:controller` Rotas de reset (~1h)
+- [x] `interface:controller` Rotas de reset (~1h)
   - **Agent:** `Backend Controller (Rust)`
   - **Prompt:** "Crie POST /api/auth/password-reset/request (sempre 200 genérico) e POST /api/auth/password-reset/confirm com validação de token; GET /sistema/recuperar/{token} servido pelo Leptos."
-- [ ] `interface:entity` VMs de reset no Leptos (~1h)
+- [x] `interface:entity` VMs de reset no Leptos (~1h)
   - **Agent:** `Frontend Entity (Leptos)`
   - **Prompt:** "Crie PasswordResetRequestVm e PasswordResetConfirmVm."
-- [ ] `interface:usecase` Use cases UI de reset (~1h)
+- [x] `interface:usecase` Use cases UI de reset (~1h)
   - **Agent:** `Frontend UseCase (Leptos)`
   - **Prompt:** "Crie RequestPasswordResetUseCase e ConfirmPasswordResetUseCase frontend via IAuthRepository."
-- [ ] `interface:repository` Extender AuthHttpRepository (~1h)
+- [x] `interface:repository` Extender AuthHttpRepository (~1h)
   - **Agent:** `Frontend Repository (Leptos)`
   - **Prompt:** "Adicione requestPasswordReset/confirmPasswordReset ao AuthHttpRepository preservando contrato {errors:[...]}."
-- [ ] `interface:page` Modal B.2 + página /sistema/recuperar/{token} (~2h)
+- [x] `interface:page` Modal B.2 + página /sistema/recuperar/{token} (~2h)
   - **Agent:** `Frontend Page (Leptos)`
   - **Prompt:** "Implemente o modal Recuperar Senha na página de login (feedback genérico verde/vermelho) e a página de confirmação com form nova senha e estados de token inválido/expirado."
-- [ ] `interface:form-web` Forms de reset (~1h)
+- [x] `interface:form-web` Forms de reset (~1h)
   - **Agent:** `Frontend Form (Leptos)`
   - **Prompt:** "Forms: modal {email required}; confirmação {new_password required min 8, confirmação}; exibem erros do Result."
-- [ ] `test:unit-web` Testes UI de reset (~1h)
+- [x] `test:unit-web` Testes UI de reset (~1h)
   - **Agent:** `Frontend UseCase (Leptos)`
   - **Prompt:** "Testes dos use cases UI de reset com repo mockado: feedback genérico, token inválido, sucesso."
-- [ ] `test:e2e` E2E do fluxo de recuperação (~2h)
+- [x] `test:e2e` E2E do fluxo de recuperação (~2h)
   - **Agent:** `E2E Tests (Rust)`
   - **Prompt:** "E2E (tower/reqwest + mailer fake): request com e-mail inexistente → 200 genérico; request válido → token no mailer fake; confirm → senha trocada, reuso do token falha; expiração falha."
 
@@ -404,54 +404,54 @@
 
 **Tasks (inside-out)**:
 
-- [ ] `app:usecase` Criar ChangePassword (~2h)
+- [x] `app:usecase` Criar ChangePassword (~2h)
   - **Agent:** `Core Use Case (Rust)`
   - **Prompt:** "Crie ChangePasswordUseCase: valida senha atual via verify, hasheia nova, persiste, emite PasswordChanged."
-- [ ] `interface:controller` POST /api/auth/change-password (~1h)
+- [x] `interface:controller` POST /api/auth/change-password (~1h)
   - **Agent:** `Backend Controller (Rust)`
   - **Prompt:** "Rota autenticada POST /api/auth/change-password (middleware de sessão) chamando ChangePasswordUseCase."
-- [ ] `interface:entity` ChangePasswordVm (~1h)
+- [x] `interface:entity` ChangePasswordVm (~1h)
   - **Agent:** `Frontend Entity (Leptos)`
   - **Prompt:** "Crie ChangePasswordVm { current_password, new_password }."
-- [ ] `interface:usecase` ChangePasswordUseCase UI (~1h)
+- [x] `interface:usecase` ChangePasswordUseCase UI (~1h)
   - **Agent:** `Frontend UseCase (Leptos)`
   - **Prompt:** "Crie use case UI com IAuthRepository::changePassword."
-- [ ] `interface:repository` Extender AuthHttpRepository (~1h)
+- [x] `interface:repository` Extender AuthHttpRepository (~1h)
   - **Agent:** `Frontend Repository (Leptos)`
   - **Prompt:** "Adicione changePassword ao AuthHttpRepository."
-- [ ] `interface:page` Página Segurança (~1h)
+- [x] `interface:page` Página Segurança (~1h)
   - **Agent:** `Frontend Page (Leptos)`
   - **Prompt:** "Crie /sistema/painel/security no AdminShell com form de troca de senha e feedback de sucesso/erro."
-- [ ] `interface:form-web` ChangePasswordForm (~1h)
+- [x] `interface:form-web` ChangePasswordForm (~1h)
   - **Agent:** `Frontend Form (Leptos)`
   - **Prompt:** "Form com confirmação de nova senha e erros do Result."
-- [ ] `test:unit-web` Testes UI (~30min)
+- [x] `test:unit-web` Testes UI (~30min)
   - **Agent:** `Frontend UseCase (Leptos)`
   - **Prompt:** "Teste use case UI: sucesso, senha atual errada, rede falha."
 
 **Fechamento do épico EP-001**:
 
-- [ ] `test:unit` Testes unitários de VO/entidades/use cases (~3h)
+- [x] `test:unit` Testes unitários de VO/entidades/use cases (~3h)
   - **Agent:** `Unit Tests (Rust)`
   - **Prompt:** "Crie testes para PasswordHash/SessionToken/PasswordResetToken, AdminUser e os 5 use cases (AuthenticateAdmin, Logout, RequestPasswordReset, ConfirmPasswordReset, ChangePassword). Mock dos repositories. Cobrir fluxo feliz, INV-IA-1/2/3 e erros."
-- [ ] `test:coverage` Cobertura ≥95% domain+application (~30min)
+- [x] `test:coverage` Cobertura ≥95% domain+application (~30min)
   - **Agent:** `Unit Tests (Rust)`
   - **Prompt:** "Execute cargo llvm-cov; ajuste até ≥95% em domain+application do módulo identity-access."
-- [ ] `test:e2e` E2E do módulo (~2h)
+- [x] `test:e2e` E2E do módulo (~2h)
   - **Agent:** `E2E Tests (Rust)`
   - **Prompt:** "E2E HTTP: login OK/falha, guard 401 em /sistema/painel, logout, change-password; ponte session/verify."
-- [ ] `quality:ci-verify` CI verde (~30min)
+- [x] `quality:ci-verify` CI verde (~30min)
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "Validar fmt, clippy -D warnings, test, coverage ≥95%, arch-lint no módulo."
-- [ ] `quality:memory-leak` Memória (~30min)
+- [x] `quality:memory-leak` Memória (~30min)
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "Rode bash config-cicd-rs/scripts/check-memory-rs.sh após test:e2e; corrija Arc/tasks."
-- [ ] `infra:strangler` Cutover FF_AUTH + sync de credencial (~2h)
+- [x] `infra:strangler` Cutover FF_AUTH + sync de credencial (~2h)
+  - Executado em 2026-11-05 com upstream por rota (web `rust-web:3000` vs API `rust-api:4000`), proxy `/auth/`/`/pkg/` no nginx legado e ponte de sessão validada; observar 7 dias e remover a flag após 30 dias estáveis.
   - **Agent:** `Config Project (Rust)`
   - **Prompt:** "flagctl on FF_AUTH: locations = /sistema/, =/sistema/index.php, =/sistema/autenticar.php, =/sistema/recuperar.php, =/sistema/painel/logout.php → Rust. Checklist de exit criteria da Fase 1 (7 dias, grep sem leitura de config.senha, CI ≥95%)."
 
 ---
-
 ## EP-002: Site Settings
 
 **Bounded Context**: BC-002 (Supporting)

@@ -11,7 +11,7 @@ Frontend SSR (Leptos 0.8 + leptos_axum) na porta 3000 com duas superfícies: sit
 
 ## Estado atual
 
-Fundação pronta: SSR com Axum embutido, AdminShell (sidebar fuchsia dark com links do painel), componentes `app_footer`/`sidebar_menu`, páginas placeholder `home`, `login`, `section`, `dashboard`, `examples`. Camada de features vazia — entidades/use cases/repositórios HTTP nascem por feature conforme US-001+ do backlog (começando pelo login em US-003).
+Fundação + EP-001: SSR com AdminShell, login real em `/sistema/`, logout, recuperação/reset (`/sistema/recuperar/{token}`) e troca de senha (`/sistema/painel/security`), com `features/auth` (entity→usecase→repository), handlers SSR em `/auth/*` e guard de `/sistema/painel/*`. Site público one-page será implementado no EP-006.
 
 ## Stack
 

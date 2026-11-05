@@ -11,7 +11,7 @@ Backend HTTP (Axum) na porta 4000: rotas `/api/*`, middlewares, persistência SQ
 
 ## Estado atual
 
-Fundação pronta: `main.rs` com dotenv, tracing, pool Postgres e migrations; `AppState { db }`; router global; módulo `health` (`GET /health`). Estrutura-alvo de BC em `crates/api/src/modules/<bc>/` — ainda **nenhum BC implementado**; o próximo é `identity-access` (EP-001, US-003). `migrations/` tem o schema inicial dos 5 schemas BC.
+Identity & Access (EP-001) implementado: `modules/identity_access/` com `AdminUser` (Argon2id + upgrade bcrypt), sessão `rs_session`, login/logout, recuperação por token e troca de senha; endpoints `/api/auth/*`, migrations em `migrations/` e import fase 1 em `crates/migration-tool`. Próximo BC: `site_settings` (EP-002).
 
 ## Stack
 

@@ -180,7 +180,7 @@ Ordem definida: **Generic/Identity → Supporting/Settings+Contact → Core/Cata
 - importação única: `config.email` → `AdminUser.email` (lowercase); `config.senha` (texto puro) → hash Argon2id **no ato da importação** (o texto puro nunca entra no Postgres);
 - login + modal de recuperação + confirmar-reset servidos pelo alvo em `/sistema/`; feedback genérico no reset (sem "Email não Cadastrado!!");
 - ponte de sessão: guard patchado (P1) valida `rs_session` via `/api/auth/session/verify`;
-- roteamento: `FF_AUTH` liga `location = /sistema/`, `=/sistema/index.php`, `=/sistema/autenticar.php`, `=/sistema/recuperar.php`, `=/sistema/painel/logout.php` → Rust.
+- roteamento: `FF_AUTH` liga `location = /sistema/`, `=/sistema/index.php`, `=/sistema/autenticar.php`, `=/sistema/recuperar.php`, `=/sistema/painel/logout.php`, `=/sistema/painel`, `=/sistema/painel/security` e o prefixo `/sistema/recuperar/` → alvo, com alvo por rota (páginas no web `rust-web:3000`, endpoints na API `rust-api:4000`); o nginx legado proxya `/auth/` e `/pkg/` para o web.
 
 **Feature flags**: `FF_AUTH=on` (rollback em segundos). App: nenhuma.
 
