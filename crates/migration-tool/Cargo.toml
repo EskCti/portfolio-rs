@@ -1,0 +1,26 @@
+[package]
+name = "migration-tool"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "migration_tool"
+path = "src/lib.rs"
+
+[[bin]]
+name = "legacy-import"
+path = "src/main.rs"
+
+[dependencies]
+api = { path = "../api" }
+shared-kernel = { workspace = true }
+tokio = { workspace = true }
+sqlx = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+dotenvy = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+async-trait = { workspace = true }
