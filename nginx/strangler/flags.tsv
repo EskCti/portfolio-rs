@@ -1,0 +1,12 @@
+# Estado e governança das flags de roteamento do Strangler Fig.
+# Formato TSV: flag <TAB> state <TAB> owner <TAB> activated_at <TAB> removal_criteria
+# - state: on | off (gerado/atualizado por tools/flagctl.sh)
+# - toda flag exige dono, data de ativação e critério de remoção (PEND-M009)
+# - remova a linha apenas quando a location permanente substituir a flag (fim da fase)
+flag	state	owner	activated_at	removal_criteria
+FF_AUTH	off	EskCti (Tech Lead)	2026-10-30	Remover após 30 dias estáveis com FF_AUTH=on (Fase 1) e auth validado no alvo
+FF_SETTINGS	off	EskCti (Tech Lead)	2026-10-30	Remover após 14 dias estáveis com FF_SETTINGS=on (Fase 2) e sync target_to_legacy validada
+FF_CONTACT	off	EskCti (Tech Lead)	2026-10-30	Remover após 14 dias estáveis com FF_CONTACT=on (Fase 2) e mailer validado
+FF_CATALOG	off	EskCti (Tech Lead)	2026-10-30	Remover após o Parallel Run do Catalog (Fase 3) e cutover estável
+FF_CONTENT	off	EskCti (Tech Lead)	2026-10-30	Remover após o Parallel Run do Content Publishing (Fase 4) e cutover estável
+FF_HOME	off	EskCti (Tech Lead)	2026-10-30	Remover após 14 dias com FF_HOME=on e nenhum acesso PHP no access log (Fase 5)

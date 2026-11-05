@@ -112,22 +112,22 @@
 
 **Tasks (inside-out)**:
 
-- [ ] `infra:setup` Criar tabela de rotas/flags e tools/flagctl.sh (~2h)
+- [x] `infra:setup` Criar tabela de rotas/flags e tools/flagctl.sh (~2h)
   - **Agent:** `Config Project (Rust)`
   - **Prompt:** "Crie tools/flagctl.sh (on|off|list) com tabela das 6 flags (FF_AUTH, FF_SETTINGS, FF_CONTACT, FF_CATALOG, FF_CONTENT, FF_HOME) mapeando URLs legadas PHP → rotas alvo Rust; gera nginx/conf.d/strangler.conf com cabeçalho AUTO-GENERADO usando location = (exatas) e ^~ (prefixos novos); inclui proxy_connect_timeout/read_timeout curtos e proxy_intercept_errors on (5xx do Rust NÃO cai no PHP)."
-- [ ] `infra:setup` Patch de extensão do nginx + rede compose (~2h)
+- [x] `infra:setup` Patch de extensão do nginx + rede compose (~2h)
   - **Agent:** `Config Docker (Rust)`
   - **Prompt:** "No compose legado (apenas infra, com aprovação — anexo a decisão), adicione include /etc/nginx/strangler/*.conf no server :80, location /api/ → proxy_pass http://rust-api:4000 com headers X-Real-IP/X-Forwarded-Proto, rede compartilhada com o compose do portfolio-rs (resolver PEND-M002). Preservar blocos PHP/try_files intactos."
-- [ ] `infra:persistence` Bin legacy-import com mappers da ACL (~3h)
+- [ ] `infra:persistence` Bin legacy-import com mappers da ACL (~3h) *(adiado em 2026-10-30 — fora do escopo da change ep-000)*
   - **Agent:** `Backend Data (Rust)`
   - **Prompt:** "Crie crates/migration-tool com bin legacy-import: driver MySQL somente-SELECT + Postgres, modos --dry-run/--phase/--full, consome os LegacyXxxMapper da ACL (por fase), roda setval das sequences após load, relata exceções (URL inválida, ''→NULL, '**' suspeto, charset) por execução."
-- [ ] `test:e2e` Smoke do flagctl e do legacy-import (~1h)
+- [ ] `test:e2e` Smoke do flagctl e do legacy-import (~1h) *(flagctl/nginx validado em `scripts/flagctl-smoke.sh` e `scripts/flagctl-nginx-smoke.sh`; parte legacy-import adiada)*
   - **Agent:** `E2E Tests (Rust)`
   - **Prompt:** "Teste: flagctl on/off regenera o strangler.conf e o nginx aceita (nginx -t em container staging); legacy-import --dry-run contra dump de teste emite relatório e não grava (checar Postgres vazio)."
-- [ ] `quality:ci-verify` Validar CI após tools (~30min)
+- [x] `quality:ci-verify` Validar CI após tools (~30min)
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "Adicione job de CI que roda shellcheck no flagctl.sh e valida compilação do crates/migration-tool."
-- [ ] `quality:memory-leak` Verificar migration-tool (~30min)
+- [ ] `quality:memory-leak` Verificar migration-tool (~30min) *(adiado junto com o legacy-import)*
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "Rode bash config-cicd-rs/scripts/check-memory-rs.sh cobrindo também o bin legacy-import com carga de teste pequena."
 
@@ -152,19 +152,19 @@
 
 **Tasks (inside-out)**:
 
-- [ ] `infra:setup` P1 — guard central de sessão (~2h)
+- [x] `infra:setup` P1 — guard central de sessão (~2h)
   - **Agent:** `Config Project (Rust)` *(sem skill PHP equivalente — aplicar manualmente conforme prompt; revisar diff)*
   - **Prompt:** "Substituir as 6 cópias do guard em sistema/painel/*.php por include de sistema/painel/auth-guard.php (checa $_SESSION['nome']; sem sessão → redirect ../index.php). Aplicar também nos endpoints AJAX (listar/salvar/excluir/scripts): sem sessão → 401 JSON/redirect. Smoke test manual obrigatório."
-- [ ] `infra:setup` P2 — prepared statements (~3h)
+- [x] `infra:setup` P2 — prepared statements (~3h)
   - **Agent:** `Config Project (Rust)` *(manual — legado PHP; seguir risks.md §3)*
   - **Prompt:** "Converter todas as queries com concatenação de input em PDO::prepare/execute nos endpoints AJAX e enviar.php/recuperar.php/autenticar.php. Manter comportamento HTTP idêntico. Smoke test manual."
-- [ ] `infra:setup` P8 — hash de senha + token de recuperação (~3h)
+- [x] `infra:setup` P8 — hash de senha + token de recuperação (~3h)
   - **Agent:** `Config Project (Rust)` *(manual — legado PHP)*
   - **Prompt:** "Deixar de enviar a senha em texto claro por e-mail: gerar token aleatório com expiração e uso único (tabela ou arquivo), e-mail com link. Rotacionar credencial '123' (PEND-015) e remover senha do dump versionado. Login passa a comparar hash."
-- [ ] `test:e2e` Smoke manual pós-patches (~1h)
+- [x] `test:e2e` Smoke manual pós-patches (~1h)
   - **Agent:** `E2E Tests (Rust)`
   - **Prompt:** "Roteiro de verificação curl+navegador: login OK/falha, CRUD banner completo, exclusão, form contato, recuperação de senha com token; endpoints AJAX sem cookie → 401; queries com aspas não quebram. Registrar evidências."
-- [ ] `quality:ci-verify` Registrar verificação e rollback (~30min)
+- [x] `quality:ci-verify` Registrar verificação e rollback (~30min)
   - **Agent:** `Config CI/CD (Rust)`
   - **Prompt:** "Documentar commits dos patches no legado com mensagem convencional, checklist de rollback por git revert e data de aplicação (fechando PEND-M003/PEND-015 com evidência)."
 

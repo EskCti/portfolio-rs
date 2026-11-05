@@ -55,6 +55,21 @@ jobs:
           cargo llvm-cov --workspace --fail-under-lines 95 \
             --ignore-filename-regex '(tests/|main\.rs|config\.rs|infrastructure/|interfaces/|web-leptos/src/(app|main)\.rs|web-leptos/src/(pages|layouts|components|shared)/)'
 
+  infra-smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ShellCheck
+        run: shellcheck tools/flagctl.sh scripts/flagctl-smoke.sh scripts/flagctl-nginx-smoke.sh
+
+      - name: Smoke flagctl (sem nginx)
+        run: bash scripts/flagctl-smoke.sh
+
+      - name: Smoke flagctl (nginx real)
+        run: bash scripts/flagctl-nginx-smoke.sh
+
   memory-check:
     runs-on: ubuntu-latest
     needs: quality
