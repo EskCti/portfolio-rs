@@ -1,0 +1,29 @@
+# Tabela de rotas do Strangler Fig (fonte do strangler.conf gerado).
+# Formato TSV: flag <TAB> kind <TAB> legacy <TAB> upstream
+# - kind=exact  -> location = <legacy> { proxy_pass http://rust-api:4000<upstream>; }
+# - kind=prefix -> location ^~ <legacy> { proxy_pass http://rust-api:4000<upstream>; }
+# - kind=home   -> location ^~ / { proxy_pass http://rust-api:4000; } (cutover final)
+# Referência: docs/migration/portfolio/acl-design.md §5.3
+flag	kind	legacy	upstream
+FF_AUTH	exact	/sistema/	/sistema/
+FF_AUTH	exact	/sistema/index.php	/sistema/
+FF_AUTH	exact	/sistema/autenticar.php	/api/auth/login
+FF_AUTH	exact	/sistema/recuperar.php	/api/auth/password-reset/request
+FF_AUTH	exact	/sistema/painel/logout.php	/api/auth/logout
+FF_CONTACT	exact	/enviar.php	/api/contact
+FF_SETTINGS	exact	/sistema/painel/index.php	/sistema/painel/config
+FF_SETTINGS	exact	/sistema/painel/scripts/salvar-config.php	/api/admin/settings
+FF_SETTINGS	exact	/sistema/painel/scripts/salvar-servicos.php	/api/admin/settings/section-headings/services
+FF_SETTINGS	exact	/sistema/painel/scripts/salvar-trabalhos.php	/api/admin/settings/section-headings/portfolio
+FF_SETTINGS	exact	/sistema/painel/scripts/salvar-equipe.php	/api/admin/settings/section-headings/team
+FF_CATALOG	exact	/sistema/painel/servicos.php	/sistema/painel/services
+FF_CATALOG	exact	/sistema/painel/trabalhos.php	/sistema/painel/portfolio
+FF_CATALOG	prefix	/sistema/painel/servicos/	/api/admin/services/
+FF_CATALOG	prefix	/sistema/painel/trabalhos/	/api/admin/portfolio/
+FF_CONTENT	exact	/sistema/painel/banner.php	/sistema/painel/banner
+FF_CONTENT	exact	/sistema/painel/sobre.php	/sistema/painel/about
+FF_CONTENT	exact	/sistema/painel/equipe.php	/sistema/painel/team
+FF_CONTENT	prefix	/sistema/painel/banner/	/api/admin/banners/
+FF_CONTENT	prefix	/sistema/painel/equipe/	/api/admin/team/
+FF_CONTENT	exact	/sistema/painel/scripts/salvar-sobre.php	/api/admin/about
+FF_HOME	home	/	/

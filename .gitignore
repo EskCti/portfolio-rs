@@ -7,3 +7,7 @@
 node_modules/
 .rustc_info.json
 crates/web-leptos/style/output.css
+
+# Strangler Fig — gerados por tools/flagctl.sh
+nginx/conf.d/strangler.conf
+nginx/conf.d/*.bak
