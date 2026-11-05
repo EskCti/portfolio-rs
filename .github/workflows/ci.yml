@@ -31,6 +31,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy, llvm-tools-preview
@@ -54,6 +59,7 @@ jobs:
 
       - name: Coverage gate (domain + application ≥95%)
         run: |
+          cargo clean
           cargo install cargo-llvm-cov --locked
           cargo llvm-cov --workspace --fail-under-lines 95 \
             --ignore-filename-regex '(tests/|main\.rs|config\.rs|infrastructure/|interfaces/|web-leptos/src/(app|main)\.rs|web-leptos/src/(pages|layouts|components|shared)/|web-leptos/src/features/[^/]+/(page|form|handlers|http_repository)\.rs|migration-tool/)'
@@ -84,6 +90,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
 
       - uses: dtolnay/rust-toolchain@nightly
 
