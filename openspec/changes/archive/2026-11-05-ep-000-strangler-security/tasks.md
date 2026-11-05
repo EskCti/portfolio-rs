@@ -36,7 +36,7 @@
 ## 6. Fechamento
 
 - [x] 6.1 Confirmar `flagctl list` com as 6 flags `off` e `nginx -t` verde com o include — verificar saída dos comandos
-- [ ] 6.2 Atualizar o backlog (US-001/US-002) e sincronizar as tasks da change com a issue — verificar checkboxes e status no tracker
+- [x] 6.2 Atualizar o backlog (US-001/US-002) e sincronizar as tasks da change com a issue — verificar checkboxes e status no tracker
 
 ## Fora de escopo (adiado em 2026-10-30)
 
