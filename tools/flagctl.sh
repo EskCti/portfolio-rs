@@ -15,7 +15,7 @@
 # Variáveis de ambiente:
 #   STRANGLER_STATE_DIR  diretório de flags.tsv/routes.tsv (default: nginx/strangler)
 #   STRANGLER_OUT_DIR    diretório dos arquivos gerados (default: nginx/conf.d)
-#   STRANGLER_UPSTREAM   upstream da API (default: http://rust-api:4000)
+#   STRANGLER_UPSTREAM   upstream default para rotas sem target (default: http://rust-api:4000)
 #   NGINX_TEST_CMD       comando de validação (default: nginx -t, se existir)
 #   NGINX_RELOAD_CMD     comando de reload (default: nginx -s reload, se existir)
 set -euo pipefail
@@ -77,6 +77,12 @@ home_flag() {
   ' "$ROUTES_FILE"
 }
 
+home_target() {
+  awk -F'\t' '
+    $1 !~ /^#/ && $1 != "flag" && $2 == "home" { print $4; exit }
+  ' "$ROUTES_FILE"
+}
+
 validate_governance() {
   local bad invalid_state
   bad="$(awk -F'\t' '
@@ -94,8 +100,8 @@ set_state() {
   local flag="$1" state="$2" tmp
   validate_governance
   tmp="$(mktemp "${FLAGS_FILE}.XXXXXX")"
-  awk -F'\t' -v OFS='\t' -v f="$flag" -v s="$state" '
-    $1 !~ /^#/ && $1 != "flag" && $1 == f { $2 = s }
+  awk -F'\t' -v OFS='\t' -v f="$flag" -v s="$state" -v d="$(date -u +%Y-%m-%d)" '
+    $1 !~ /^#/ && $1 != "flag" && $1 == f { $2 = s; if (s == "on") $4 = d }
     { print }
   ' "$FLAGS_FILE" >"$tmp"
   chmod 644 "$tmp"
@@ -103,8 +109,8 @@ set_state() {
 }
 
 active_routes() {
-  local flag kind legacy upstream
-  while IFS=$'\t' read -r flag kind legacy upstream; do
+  local flag kind legacy target upstream
+  while IFS=$'\t' read -r flag kind legacy target upstream; do
     if ! is_data_row "$flag"; then
       continue
     fi
@@ -112,7 +118,7 @@ active_routes() {
       continue
     fi
     if [[ "$(flag_state "$flag")" == "on" ]]; then
-      printf '%s\t%s\t%s\t%s\n' "$flag" "$kind" "$legacy" "$upstream"
+      printf '%s\t%s\t%s\t%s\t%s\n' "$flag" "$kind" "$legacy" "$target" "$upstream"
     fi
   done <"$ROUTES_FILE"
 }
@@ -124,8 +130,8 @@ check_duplicates() {
 }
 
 render_location() {
-  local flag="$1" kind="$2" legacy="$3" upstream="$4"
-  local location
+  local flag="$1" kind="$2" legacy="$3" target="$4" upstream="$5"
+  local location effective_target="${target:-$UPSTREAM}"
 
   case "$kind" in
     exact)
@@ -141,7 +147,7 @@ render_location() {
 
   printf '# %s\n' "$flag"
   printf '%s {\n' "$location"
-  printf '    proxy_pass %s%s;\n' "$UPSTREAM" "$upstream"
+  printf '    proxy_pass %s%s;\n' "$effective_target" "$upstream"
   printf '    proxy_http_version 1.1;\n'
   printf "    proxy_set_header Host \$host;\n"
   printf "    proxy_set_header X-Real-IP \$remote_addr;\n"
@@ -163,14 +169,15 @@ render_header() {
 
 render() {
   local out_file="$1" out_home="$2" out_root="$3"
-  local flag kind legacy upstream generated_at home
+  local flag kind legacy target upstream generated_at home home_target_value
   generated_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   home="$(home_flag)"
+  home_target_value="$(home_target)"
 
   {
     render_header "$generated_at"
     printf '\n'
-    while IFS=$'\t' read -r flag kind legacy upstream; do
+    while IFS=$'\t' read -r flag kind legacy target upstream; do
       if ! is_data_row "$flag"; then
         continue
       fi
@@ -178,7 +185,7 @@ render() {
         continue
       fi
       if [[ "$(flag_state "$flag")" == "on" ]]; then
-        render_location "$flag" "$kind" "$legacy" "$upstream"
+        render_location "$flag" "$kind" "$legacy" "$target" "$upstream"
       fi
     done <"$ROUTES_FILE"
   } >"$out_file"
@@ -186,7 +193,7 @@ render() {
   {
     render_header ""
     if [[ -n "$home" && "$(flag_state "$home")" == "on" ]]; then
-      printf '\nproxy_pass %s;\n' "$UPSTREAM"
+      printf '\nproxy_pass %s;\n' "${home_target_value:-$UPSTREAM}"
     else
       printf '\n# FF_HOME=off: sem proxy_pass; o try_files legado permanece ativo.\n'
     fi

@@ -4,7 +4,7 @@
 # - toda flag exige dono, data de ativação e critério de remoção (PEND-M009)
 # - remova a linha apenas quando a location permanente substituir a flag (fim da fase)
 flag	state	owner	activated_at	removal_criteria
-FF_AUTH	off	EskCti (Tech Lead)	2026-10-30	Remover após 30 dias estáveis com FF_AUTH=on (Fase 1) e auth validado no alvo
+FF_AUTH	on	EskCti (Tech Lead)	2026-11-05	Remover após 30 dias estáveis com FF_AUTH=on (Fase 1) e auth validado no alvo
 FF_SETTINGS	off	EskCti (Tech Lead)	2026-10-30	Remover após 14 dias estáveis com FF_SETTINGS=on (Fase 2) e sync target_to_legacy validada
 FF_CONTACT	off	EskCti (Tech Lead)	2026-10-30	Remover após 14 dias estáveis com FF_CONTACT=on (Fase 2) e mailer validado
 FF_CATALOG	off	EskCti (Tech Lead)	2026-10-30	Remover após o Parallel Run do Catalog (Fase 3) e cutover estável

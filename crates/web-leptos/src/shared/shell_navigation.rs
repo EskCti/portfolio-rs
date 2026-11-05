@@ -15,6 +15,10 @@ pub fn main_nav_items() -> Vec<NavItem> {
             href: "/sistema/configuracoes",
         },
         NavItem {
+            label: "Segurança",
+            href: "/sistema/painel/security",
+        },
+        NavItem {
             label: "Banner",
             href: "/sistema/banner",
         },
@@ -33,10 +37,6 @@ pub fn main_nav_items() -> Vec<NavItem> {
         NavItem {
             label: "Equipe",
             href: "/sistema/equipe",
-        },
-        NavItem {
-            label: "Sair",
-            href: "/",
         },
     ]
 }

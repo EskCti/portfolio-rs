@@ -8,12 +8,12 @@
 
 - **Tipo**: monorepo Cargo workspace + 1 submodule Git (`.opencode/skills`)
 - **Descrição**: reimplementação do site/portfólio EskCti (legado PHP+MySQL) em Rust — backend Axum, frontend Leptos SSR, Postgres/SQLx — com migração incremental via Strangler Fig.
-- **Módulos com build/test próprios**: 3 (`shared-kernel`, `api`, `web-leptos`)
+- **Módulos com build/test próprios**: 4 (`shared-kernel`, `api`, `web-leptos`, `migration-tool`)
 - **Stacks**: Rust (Axum, Leptos 0.8, SQLx 0.8), SQL/Postgres, Shell (futuro flagctl), Tailwind CSS v4
 
 ## Estado do projeto
 
-Fundação (Release 0 / EP-000 / US-000) em andamento: workspace Cargo criado, `shared-kernel` com `Result`/`Entity`/`ValueObject`/`UseCase` e os 7 VOs do DEC-006, `api` Axum com `/health` e `sqlx::migrate!`, `web-leptos` SSR com AdminShell e placeholders de home/login. Análise do legado, modelo DDD, estratégia de migração e backlog completos em `docs/`. **Faltam** da US-000: Dockerfiles, CI (`.github/`), smoke E2E, OpenSpec `bootstrap-portfolio-rs` (em `openspec/`). Código novo de BC nasce em `crates/api/src/modules/<bc>/` (estrutura-alvo: `docs/modeling/portfolio/ddd-tactical-model.md`).
+EP-000 (fundação + Strangler + patches P1/P2/P8) concluído; EP-001 Identity & Access implementado no alvo: BC `identity_access` (login/sessão/reset/troca de senha), import fase 1 (`migration-tool`) e ponte de sessão com o guard PHP. Análise do legado, modelo DDD, estratégia de migração e backlog em `docs/`. Código novo de BC nasce em `crates/api/src/modules/<bc>/` (estrutura-alvo: `docs/modeling/portfolio/ddd-tactical-model.md`).
 
 ## Mapa de módulos
 
@@ -22,6 +22,7 @@ Fundação (Release 0 / EP-000 / US-000) em andamento: workspace Cargo criado, `
 | shared-kernel | `crates/shared-kernel` | Rust lib | Primitivas de domínio compartilhadas (Result, Entity, VOs) | `cargo test -p shared-kernel` | — | `crates/shared-kernel/AGENTS.md` |
 | api | `crates/api` | Rust/Axum | Backend HTTP (BCs, :4000) | `cargo test -p api` | 4000 | `crates/api/AGENTS.md` |
 | web-leptos | `crates/web-leptos` | Rust/Leptos SSR | Frontend público (one-page) + admin `/sistema` | `cargo test -p web-leptos` | 3000 | `crates/web-leptos/AGENTS.md` |
+| migration-tool | `crates/migration-tool` | Rust bin | Import fase 1 do legado (MySQL → Postgres) | `cargo test -p migration-tool` | — | — |
 | skills | `.opencode/skills` | submodule Git | Skills de IA (req-*, core-*, config-*, test-*) | n/a | — | — |
 
 ## Onde cada informação mora

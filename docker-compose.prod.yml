@@ -24,6 +24,16 @@ services:
     environment:
       BIND_ADDR: 0.0.0.0:4000
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-8}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      BRIDGE_SECRET: ${BRIDGE_SECRET}
+      APP_BASE_URL: ${APP_BASE_URL}
+      MAILER_HOST: ${MAILER_HOST:-}
+      MAILER_PORT: ${MAILER_PORT:-587}
+      MAILER_USER: ${MAILER_USER:-}
+      MAILER_PASSWORD: ${MAILER_PASSWORD:-}
+      MAILER_FROM: ${MAILER_FROM:-no-reply@eskcti.com.br}
+      MAILER_TLS: ${MAILER_TLS:-true}
     depends_on:
       postgres:
         condition: service_healthy
@@ -42,8 +52,15 @@ services:
       - "3000:3000"
     environment:
       API_BASE_URL: http://api:4000
+      BRIDGE_SECRET: ${BRIDGE_SECRET}
+      LEPTOS_SITE_ADDR: 0.0.0.0:3000
     depends_on:
       - api
+    networks:
+      default:
+      portfolio-shared:
+        aliases:
+          - rust-web
 
 volumes:
   postgres_data:

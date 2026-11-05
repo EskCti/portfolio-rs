@@ -13,6 +13,10 @@ export NGINX_TEST_CMD=true
 export NGINX_RELOAD_CMD=true
 
 cp -r "$ROOT/nginx/strangler" "$TMP/strangler"
+# O smoke é determinístico: parte de todas as flags off, independente do estado local.
+awk -F'\t' -v OFS='\t' '$1 !~ /^#/ && $1 != "flag" { $2 = "off" } { print }' \
+  "$TMP/strangler/flags.tsv" >"$TMP/flags.tsv"
+mv "$TMP/flags.tsv" "$TMP/strangler/flags.tsv"
 mkdir -p "$TMP/conf.d"
 
 fail() {
@@ -42,7 +46,7 @@ echo "==> on FF_AUTH: gera locations exatas"
 "$FLAGCTL" on FF_AUTH >/dev/null
 grep -q "location = /sistema/autenticar.php" "$STRANGLER_OUT_DIR/strangler.conf" \
   || fail "location de login ausente"
-grep -q "proxy_pass http://rust-api:4000/api/auth/login;" "$STRANGLER_OUT_DIR/strangler.conf" \
+grep -q "proxy_pass http://rust-web:3000/auth/login;" "$STRANGLER_OUT_DIR/strangler.conf" \
   || fail "proxy_pass de login ausente"
 
 echo "==> off FF_AUTH: remove locations"
@@ -53,7 +57,7 @@ fi
 
 echo "==> FF_HOME: cutover via home.inc e desliga try_files legado"
 "$FLAGCTL" on FF_HOME >/dev/null
-grep -q "^proxy_pass http://rust-api:4000;" "$STRANGLER_OUT_DIR/home.inc" || fail "proxy_pass de home ausente"
+grep -q "^proxy_pass http://rust-web:3000;" "$STRANGLER_OUT_DIR/home.inc" || fail "proxy_pass de home ausente"
 if grep -q "^try_files" "$STRANGLER_OUT_DIR/root-try-files.inc"; then
   fail "try_files deveria estar desativado com FF_HOME=on"
 fi

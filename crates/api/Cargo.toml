@@ -20,6 +20,19 @@ sqlx = { workspace = true }
 dotenvy = { workspace = true }
 uuid = { workspace = true }
 anyhow = { workspace = true }
+chrono = { workspace = true }
+argon2 = { workspace = true }
+password-hash = { workspace = true }
+bcrypt = { workspace = true }
+rand = { workspace = true }
+base64 = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+subtle = { workspace = true }
+lettre = { workspace = true }
+axum-extra = { workspace = true }
+cookie = { workspace = true }
+async-trait = { workspace = true }
 
 [dev-dependencies]
 reqwest = { version = "0.12", features = ["json"] }
