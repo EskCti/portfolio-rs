@@ -17,5 +17,24 @@
       }
     },
     "status": "in_development"
+  },
+  "ep-000-strangler-security": {
+    "tracker": "github",
+    "repo": "EskCti/portfolio-rs",
+    "issue": 5,
+    "issue_url": "https://github.com/EskCti/portfolio-rs/issues/5",
+    "project": {
+      "number": 2,
+      "id": "PVT_kwDOB-q1qM4BnYwp",
+      "item_id": "PVTI_lADOB-q1qM4BnYwpzhE3dYw",
+      "status_field_id": "PVTSSF_lADOB-q1qM4BnYwpzhl9oRY",
+      "status_options": {
+        "backlog": "f75ad846",
+        "in_development": "47fc9ee4",
+        "review": "92fa7b65",
+        "done": "98236657"
+      }
+    },
+    "status": "in_development"
   }
 }
