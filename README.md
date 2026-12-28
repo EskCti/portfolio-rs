@@ -1,6 +1,14 @@
 # Portfolio EskCti (Rust)
 
-Reimplementação do site/portfólio EskCti em Rust: backend Axum, frontend Leptos SSR e Postgres/SQLx, com migração incremental do legado PHP via Strangler Fig.
+Site/portfólio reimplementado em Rust a partir de um legado PHP, sem parar a operação: migração incremental via Strangler Fig, com feature flags por rota, cutover controlado e rollback imediato.
+
+**Problema:** sistema legado PHP difícil de evoluir, com autenticação antiga (bcrypt) e risco em qualquer mudança.
+**Solução:** backend Axum + frontend Leptos SSR + Postgres/SQLx, arquitetura limpa (domain/application/infra), sessão com token opaco (SHA-256 no banco), senhas Argon2id com upgrade automático do hash legado no primeiro login.
+**Qualidade:** clippy sem warnings (`-D warnings`), cobertura ≥95% em domain+application, CI, migrations e Docker.
+
+Stack: Rust · Axum · Leptos · SQLx/Postgres · Docker · nginx
+
+> Modernização de legado é o meu trabalho: Protheus/ADVPL/TLPP e sistemas PHP/Java/C# para arquitetura limpa com DDD, usando agentes de IA com padrão. Skills e agentes em [skills-ddd-clean-arch-hex](https://github.com/EskCti/skills-ddd-clean-arch-hex).
 
 ## Pré-requisitos
 
