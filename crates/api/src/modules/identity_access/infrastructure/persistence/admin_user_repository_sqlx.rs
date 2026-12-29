@@ -71,6 +71,30 @@ impl AdminUserRepository for AdminUserRepositorySqlx {
         }
     }
 
+    async fn find_active(&self) -> Result<Option<AdminUser>> {
+        let row = match sqlx::query_as::<_, AdminUserRow>(
+            "SELECT id, email, password_hash, reset_token_hash, reset_expires_at, status \
+             FROM identity_access.admin_user WHERE status = 'active' LIMIT 1",
+        )
+        .fetch_optional(&self.pool)
+        .await
+        {
+            Ok(row) => row,
+            Err(error) => {
+                tracing::error!("falha ao buscar administrador ativo: {error}");
+                return Result::err("erro interno");
+            }
+        };
+
+        match row {
+            Some(row) => match row.to_domain() {
+                Result::Ok(user) => Result::ok(Some(user)),
+                Result::Err(errors) => Result::Err(errors),
+            },
+            None => Result::ok(None),
+        }
+    }
+
     async fn save(&self, user: &AdminUser) -> Result<()> {
         let result = sqlx::query(
             "INSERT INTO identity_access.admin_user \
@@ -94,6 +118,17 @@ impl AdminUserRepository for AdminUserRepositorySqlx {
         match result {
             Ok(_) => Result::ok(()),
             Err(error) => {
+                if let Some(db_error) = error.as_database_error() {
+                    match db_error.constraint() {
+                        Some("admin_user_single_active") => {
+                            return Result::err("já existe administrador ativo");
+                        }
+                        Some("admin_user_email_key") => {
+                            return Result::err("e-mail já cadastrado");
+                        }
+                        _ => {}
+                    }
+                }
                 tracing::error!("falha ao salvar administrador: {error}");
                 Result::err("erro interno")
             }

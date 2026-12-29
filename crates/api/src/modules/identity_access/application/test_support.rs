@@ -38,6 +38,11 @@ impl AdminUserRepository for InMemoryAdminUserRepository {
         Result::ok(users.iter().find(|user| *user.id() == id).cloned())
     }
 
+    async fn find_active(&self) -> Result<Option<AdminUser>> {
+        let users = self.users.lock().unwrap();
+        Result::ok(users.iter().find(|user| user.is_active()).cloned())
+    }
+
     async fn save(&self, user: &AdminUser) -> Result<()> {
         let mut users = self.users.lock().unwrap();
         users.retain(|existing| existing.id() != user.id());
@@ -75,6 +80,10 @@ impl AdminUserRepository for FailingAdminUserRepository {
     }
 
     async fn find_by_id(&self, _id: EntityId) -> Result<Option<AdminUser>> {
+        Result::err("db error")
+    }
+
+    async fn find_active(&self) -> Result<Option<AdminUser>> {
         Result::err("db error")
     }
 
@@ -265,6 +274,14 @@ impl AdminUserRepository for FailingUpdateAdminUserRepository {
         }
     }
 
+    async fn find_active(&self) -> Result<Option<AdminUser>> {
+        if self.user.is_active() {
+            Result::ok(Some(self.user.clone()))
+        } else {
+            Result::ok(None)
+        }
+    }
+
     async fn save(&self, _user: &AdminUser) -> Result<()> {
         Result::ok(())
     }
@@ -300,6 +317,14 @@ impl AdminUserRepository for FailingAttachAdminUserRepository {
         }
     }
 
+    async fn find_active(&self) -> Result<Option<AdminUser>> {
+        if self.user.is_active() {
+            Result::ok(Some(self.user.clone()))
+        } else {
+            Result::ok(None)
+        }
+    }
+
     async fn save(&self, _user: &AdminUser) -> Result<()> {
         Result::ok(())
     }
@@ -310,6 +335,64 @@ impl AdminUserRepository for FailingAttachAdminUserRepository {
 
     async fn attach_reset_token(&self, _id: EntityId, _token: &PasswordResetToken) -> Result<()> {
         Result::err("db error")
+    }
+}
+
+pub struct FailingActiveLookupAdminUserRepository;
+
+#[async_trait]
+impl AdminUserRepository for FailingActiveLookupAdminUserRepository {
+    async fn find_by_email(&self, _email: &Email) -> Result<Option<AdminUser>> {
+        Result::ok(None)
+    }
+
+    async fn find_by_id(&self, _id: EntityId) -> Result<Option<AdminUser>> {
+        Result::ok(None)
+    }
+
+    async fn find_active(&self) -> Result<Option<AdminUser>> {
+        Result::err("db error")
+    }
+
+    async fn save(&self, _user: &AdminUser) -> Result<()> {
+        Result::ok(())
+    }
+
+    async fn update_password(&self, _id: EntityId, _hash: &PasswordHash) -> Result<()> {
+        Result::ok(())
+    }
+
+    async fn attach_reset_token(&self, _id: EntityId, _token: &PasswordResetToken) -> Result<()> {
+        Result::ok(())
+    }
+}
+
+pub struct FailingSaveAdminUserRepository;
+
+#[async_trait]
+impl AdminUserRepository for FailingSaveAdminUserRepository {
+    async fn find_by_email(&self, _email: &Email) -> Result<Option<AdminUser>> {
+        Result::ok(None)
+    }
+
+    async fn find_by_id(&self, _id: EntityId) -> Result<Option<AdminUser>> {
+        Result::ok(None)
+    }
+
+    async fn find_active(&self) -> Result<Option<AdminUser>> {
+        Result::ok(None)
+    }
+
+    async fn save(&self, _user: &AdminUser) -> Result<()> {
+        Result::err("db error")
+    }
+
+    async fn update_password(&self, _id: EntityId, _hash: &PasswordHash) -> Result<()> {
+        Result::ok(())
+    }
+
+    async fn attach_reset_token(&self, _id: EntityId, _token: &PasswordResetToken) -> Result<()> {
+        Result::ok(())
     }
 }
 
