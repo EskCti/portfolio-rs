@@ -13,14 +13,14 @@
 
 ## Estado do projeto
 
-EP-000 (fundação + Strangler + patches P1/P2/P8) concluído; EP-001 Identity & Access implementado no alvo: BC `identity_access` (login/sessão/reset/troca de senha), import fase 1 (`migration-tool`) e ponte de sessão com o guard PHP. Análise do legado, modelo DDD, estratégia de migração e backlog em `docs/`. Código novo de BC nasce em `crates/api/src/modules/<bc>/` (estrutura-alvo: `docs/modeling/portfolio/ddd-tactical-model.md`).
+EP-000 (fundação + Strangler + patches P1/P2/P8) concluído; EP-001 Identity & Access implementado no alvo: BC `identity_access` (login/sessão/reset/troca de senha), seed explícito do admin (`api seed-admin`), import fase 1 (`migration-tool`) e ponte de sessão com o guard PHP. Análise do legado, modelo DDD, estratégia de migração e backlog em `docs/`. Código novo de BC nasce em `crates/api/src/modules/<bc>/` (estrutura-alvo: `docs/modeling/portfolio/ddd-tactical-model.md`).
 
 ## Mapa de módulos
 
 | Módulo | Caminho | Stack | Papel | Build/Test | Porta | AGENTS.md |
 |--------|---------|-------|-------|------------|-------|-----------|
 | shared-kernel | `crates/shared-kernel` | Rust lib | Primitivas de domínio compartilhadas (Result, Entity, VOs) | `cargo test -p shared-kernel` | — | `crates/shared-kernel/AGENTS.md` |
-| api | `crates/api` | Rust/Axum | Backend HTTP (BCs, :4000) | `cargo test -p api` | 4000 | `crates/api/AGENTS.md` |
+| api | `crates/api` | Rust/Axum | Backend HTTP (BCs, :4000) + comando `seed-admin` | `cargo test -p api` | 4000 | `crates/api/AGENTS.md` |
 | web-leptos | `crates/web-leptos` | Rust/Leptos SSR | Frontend público (one-page) + admin `/sistema` | `cargo test -p web-leptos` | 3000 | `crates/web-leptos/AGENTS.md` |
 | migration-tool | `crates/migration-tool` | Rust bin | Import fase 1 do legado (MySQL → Postgres) | `cargo test -p migration-tool` | — | — |
 | skills | `.opencode/skills` | submodule Git | Skills de IA (req-*, core-*, config-*, test-*) | n/a | — | — |
@@ -153,6 +153,9 @@ cargo test --workspace
 
 # API local (requer DATABASE_URL no .env)
 cargo run -p api
+
+# seed explícito do administrador (requer SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD)
+cargo run -p api -- seed-admin
 
 # site local (SSR, requer API_BASE_URL)
 cargo leptos serve

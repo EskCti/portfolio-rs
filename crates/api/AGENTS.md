@@ -11,7 +11,7 @@ Backend HTTP (Axum) na porta 4000: rotas `/api/*`, middlewares, persistência SQ
 
 ## Estado atual
 
-Identity & Access (EP-001) implementado: `modules/identity_access/` com `AdminUser` (Argon2id + upgrade bcrypt), sessão `rs_session`, login/logout, recuperação por token e troca de senha; endpoints `/api/auth/*`, migrations em `migrations/` e import fase 1 em `crates/migration-tool`. Próximo BC: `site_settings` (EP-002).
+Identity & Access (EP-001) implementado: `modules/identity_access/` com `AdminUser` (Argon2id + upgrade bcrypt), sessão `rs_session`, login/logout, recuperação por token e troca de senha; endpoints `/api/auth/*`, migrations em `migrations/`, import fase 1 em `crates/migration-tool` e seed explícito do admin via `api seed-admin` (`SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`, idempotente). Próximo BC: `site_settings` (EP-002).
 
 ## Stack
 
@@ -47,6 +47,7 @@ crates/api/src/
 | Build | `cargo build -p api` |
 | Testes | `cargo test -p api` |
 | Rodar local | `cargo run -p api` (requer `DATABASE_URL` no `.env`) |
+| Seed admin | `cargo run -p api -- seed-admin` (requer `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD`; senha ≥ 8, `'123'` recusada) |
 | Migrations | aplicadas no boot (`sqlx::migrate!`); criar novas em `migrations/` |
 | Lint/Format | `cargo fmt -p api --check && cargo clippy -p api --all-targets -- -D warnings` |
 
@@ -73,6 +74,7 @@ crates/api/src/
 - Controllers só em `interfaces/http`; retornam `Result` do use case mapeado para status HTTP (422 com `{errors:[...]}` para falha de domínio).
 - Repositórios SQLx em `infrastructure` mapeiam Dbo ↔ domínio (ToDomain/FromDomain); domínio nunca vê sqlx.
 - Erros de domínio nunca são logados como token/senha.
+- Seed do admin é comando explícito (`api seed-admin`), sem auto-seed no boot/request; senha/hash nunca são logados e o seed é idempotente (INV-IA-3).
 
 ## Skills aplicáveis
 

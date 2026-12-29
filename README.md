@@ -23,6 +23,7 @@ Stack: Rust · Axum · Leptos · SQLx/Postgres · Docker · nginx
 cp .env.example .env
 docker compose up -d postgres
 cargo run -p api          # API em :4000 (aplica migrations no boot)
+cargo run -p api -- seed-admin  # cria o admin local (defina SEED_ADMIN_* no .env)
 cargo leptos serve        # web SSR em :3000
 ```
 
@@ -52,6 +53,7 @@ Variáveis relevantes (veja `.env.example`):
 | `APP_BASE_URL` | base do link de recuperação enviado por e-mail |
 | `MAILER_*` | SMTP (PEND-002); `MAILER_HOST` vazio usa `LogMailer` |
 | `LEGACY_DB_*` | MySQL do legado, usuário somente-SELECT para o import |
+| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | seed explícito do administrador (apenas `api seed-admin`; senha mínima 8, `'123'` recusada) |
 
 O login grava um token opaco no cookie httpOnly `rs_session`; o banco guarda apenas o SHA-256 do token. A senha é Argon2id; o hash bcrypt do legado é aceito e re-hasheado no primeiro login bem-sucedido (decisão de 2026-11-05).
 
@@ -68,6 +70,19 @@ O import lê `config.email`/`config.senha` do MySQL legado, normaliza o e-mail p
 CREATE USER 'migrator'@'%' IDENTIFIED BY '<senha-forte>';
 GRANT SELECT ON portfolio_ka.* TO 'migrator'@'%';
 ```
+
+### Seed do administrador (bootstrap local/novo)
+
+Quando não há MySQL legado (dev, testes ou ambiente novo), crie o administrador explicitamente:
+
+```bash
+# defina no .env ou exporte:
+# SEED_ADMIN_EMAIL=admin@example.com
+# SEED_ADMIN_PASSWORD=<senha-forte-com-8+>
+cargo run -p api -- seed-admin
+```
+
+O comando aplica as migrations, valida o e-mail (normalizado em lowercase) e a senha (mínimo 8 caracteres; `'123'` recusada), gera hash Argon2id e cria um `AdminUser` ativo. É idempotente: se o e-mail já existe ou há outro administrador ativo, nada é alterado e o seed é ignorado (INV-IA-3). Não há seed automático no boot nem endpoint HTTP; em produção com legado, o caminho continua sendo o `legacy-import --phase 1`. No container: `docker compose -f docker-compose.prod.yml run --rm -e SEED_ADMIN_EMAIL=... -e SEED_ADMIN_PASSWORD=... api seed-admin`. Nunca commite `.env` nem use `'123'`.
 
 ### Reset emergencial (PEND-M005)
 
