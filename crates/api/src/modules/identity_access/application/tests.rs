@@ -11,9 +11,11 @@ use super::change_password::ChangePassword;
 use super::confirm_password_reset::ConfirmPasswordReset;
 use super::dto::{
     ChangePasswordInput, LoginInput, PasswordResetConfirmInput, PasswordResetRequestInput,
+    SeedAdminInput, SeedAdminOutput,
 };
 use super::logout::Logout;
 use super::request_password_reset::RequestPasswordReset;
+use super::seed_admin::SeedAdmin;
 use super::test_support::*;
 use crate::modules::identity_access::domain::entity::{AdminUser, AdminUserStatus};
 use crate::modules::identity_access::domain::ports::{
@@ -40,6 +42,13 @@ fn legacy_user(password: &str) -> AdminUser {
 fn login(password: &str) -> LoginInput {
     LoginInput {
         email: "admin@example.com".into(),
+        password: password.into(),
+    }
+}
+
+fn seed_input(email: &str, password: &str) -> SeedAdminInput {
+    SeedAdminInput {
+        email: email.into(),
         password: password.into(),
     }
 }
@@ -646,4 +655,158 @@ async fn change_password_revoke_error() {
         new_password: "nova-senha-123".into(),
     };
     assert!(uc.execute(input).await.is_err());
+}
+
+#[tokio::test]
+async fn seed_admin_creates_active_admin_with_argon2_hash() {
+    let users = Arc::new(InMemoryAdminUserRepository::default());
+    let uc = SeedAdmin::new(users.clone());
+
+    let out = uc
+        .execute(seed_input("Admin@Example.com", "senha-forte-123"))
+        .await
+        .unwrap();
+
+    let stored = users
+        .find_by_email(&admin_email())
+        .await
+        .unwrap()
+        .expect("admin");
+    match out {
+        SeedAdminOutput::Created {
+            admin_user_id,
+            email,
+        } => {
+            assert_eq!(admin_user_id, *stored.id());
+            assert_eq!(email, "admin@example.com");
+        }
+        other => panic!("esperado Created, obtido {other:?}"),
+    }
+    assert!(stored.is_active());
+    assert_eq!(stored.email().value(), "admin@example.com");
+    assert!(stored.password_hash().value().starts_with("$argon2id$"));
+    assert_ne!(stored.password_hash().value(), "senha-forte-123");
+    assert!(stored.verify_password("senha-forte-123"));
+    assert_eq!(users.users.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn seed_admin_is_idempotent_for_existing_email() {
+    let existing = user_with_password("senha-forte-123");
+    let id = *existing.id();
+    let hash_before = existing.password_hash().clone();
+    let users = Arc::new(InMemoryAdminUserRepository::with_user(existing));
+    let uc = SeedAdmin::new(users.clone());
+
+    let out = uc
+        .execute(seed_input("ADMIN@example.com", "outra-senha-123"))
+        .await
+        .unwrap();
+
+    assert_eq!(
+        out,
+        SeedAdminOutput::AlreadyExists {
+            email: "admin@example.com".into()
+        }
+    );
+    let stored_users = users.users.lock().unwrap();
+    assert_eq!(stored_users.len(), 1);
+    let stored = stored_users.first().unwrap();
+    assert_eq!(*stored.id(), id);
+    assert_eq!(stored.password_hash(), &hash_before);
+    assert!(stored.verify_password("senha-forte-123"));
+    assert!(!stored.verify_password("outra-senha-123"));
+}
+
+#[tokio::test]
+async fn seed_admin_skips_when_another_active_admin_exists() {
+    let active = user_with_password("senha-forte-123");
+    let id = *active.id();
+    let users = Arc::new(InMemoryAdminUserRepository::with_user(active));
+    let uc = SeedAdmin::new(users.clone());
+
+    let out = uc
+        .execute(seed_input("other@example.com", "outra-senha-123"))
+        .await
+        .unwrap();
+
+    assert_eq!(out, SeedAdminOutput::ActiveAdminExists);
+    let stored_users = users.users.lock().unwrap();
+    assert_eq!(stored_users.len(), 1);
+    assert_eq!(*stored_users.first().unwrap().id(), id);
+}
+
+#[tokio::test]
+async fn seed_admin_does_not_reactivate_inactive_existing_email() {
+    let active = user_with_password("senha-forte-123");
+    let inactive = AdminUser::restore(
+        *active.id(),
+        active.email().clone(),
+        active.password_hash().clone(),
+        None,
+        AdminUserStatus::Inactive,
+    );
+    let users = Arc::new(InMemoryAdminUserRepository::with_user(inactive));
+    let uc = SeedAdmin::new(users.clone());
+
+    let out = uc
+        .execute(seed_input("admin@example.com", "outra-senha-123"))
+        .await
+        .unwrap();
+
+    assert_eq!(
+        out,
+        SeedAdminOutput::AlreadyExists {
+            email: "admin@example.com".into()
+        }
+    );
+    let stored = users.find_by_email(&admin_email()).await.unwrap().unwrap();
+    assert!(!stored.is_active());
+    assert!(stored.verify_password("senha-forte-123"));
+    assert!(!stored.verify_password("outra-senha-123"));
+}
+
+#[tokio::test]
+async fn seed_admin_rejects_invalid_email_and_weak_passwords() {
+    let users = Arc::new(InMemoryAdminUserRepository::default());
+    let uc = SeedAdmin::new(users.clone());
+
+    let invalid_inputs = [
+        seed_input("invalido", "senha-forte-123"),
+        seed_input("admin@example.com", "123"),
+        seed_input("admin@example.com", "curta"),
+        seed_input("admin@example.com", ""),
+        seed_input("admin@example.com", "        "),
+    ];
+    for input in invalid_inputs {
+        assert!(uc.execute(input).await.is_err());
+    }
+    assert!(users.users.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn seed_admin_propagates_find_by_email_error() {
+    let uc = SeedAdmin::new(Arc::new(FailingAdminUserRepository));
+    assert!(uc
+        .execute(seed_input("admin@example.com", "senha-forte-123"))
+        .await
+        .is_err());
+}
+
+#[tokio::test]
+async fn seed_admin_propagates_find_active_error() {
+    let uc = SeedAdmin::new(Arc::new(FailingActiveLookupAdminUserRepository));
+    assert!(uc
+        .execute(seed_input("admin@example.com", "senha-forte-123"))
+        .await
+        .is_err());
+}
+
+#[tokio::test]
+async fn seed_admin_propagates_save_error() {
+    let uc = SeedAdmin::new(Arc::new(FailingSaveAdminUserRepository));
+    assert!(uc
+        .execute(seed_input("admin@example.com", "senha-forte-123"))
+        .await
+        .is_err());
 }

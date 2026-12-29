@@ -9,6 +9,7 @@ use crate::modules::identity_access::domain::value_objects::{PasswordHash, Passw
 pub trait AdminUserRepository: Send + Sync {
     async fn find_by_email(&self, email: &Email) -> Result<Option<AdminUser>>;
     async fn find_by_id(&self, id: EntityId) -> Result<Option<AdminUser>>;
+    async fn find_active(&self) -> Result<Option<AdminUser>>;
     async fn save(&self, user: &AdminUser) -> Result<()>;
     async fn update_password(&self, id: EntityId, hash: &PasswordHash) -> Result<()>;
     async fn attach_reset_token(&self, id: EntityId, token: &PasswordResetToken) -> Result<()>;

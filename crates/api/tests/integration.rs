@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use api::modules::identity_access::application::dto::{SeedAdminInput, SeedAdminOutput};
+use api::modules::identity_access::application::seed_admin::SeedAdmin;
 use api::modules::identity_access::domain::entity::AdminUser;
 use api::modules::identity_access::domain::ports::{
     AdminUserRepository, PasswordResetTokenRepository, SessionRepository,
@@ -15,7 +17,7 @@ use api::{router, AppState};
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
 use chrono::{Duration, Utc};
-use shared_kernel::{vo::Email, Entity};
+use shared_kernel::{vo::Email, Entity, UseCase};
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;
@@ -58,6 +60,18 @@ async fn create_admin(pool: &PgPool, email: &str, password: &str) -> AdminUser {
 
 async fn admin(pool: &PgPool, password: &str) -> AdminUser {
     create_admin(pool, "admin@example.com", password).await
+}
+
+async fn seed_admin(pool: &PgPool, email: &str, password: &str) -> SeedAdminOutput {
+    let users = Arc::new(AdminUserRepositorySqlx::new(pool.clone()));
+    let use_case = SeedAdmin::new(users);
+    use_case
+        .execute(SeedAdminInput {
+            email: email.into(),
+            password: password.into(),
+        })
+        .await
+        .unwrap()
 }
 
 fn login_body(password: &str) -> String {
@@ -448,6 +462,13 @@ async fn admin_user_repository_roundtrip(pool: PgPool) {
         .expect("admin por id");
     assert_eq!(found.email(), user.email());
 
+    let found = repository
+        .find_active()
+        .await
+        .unwrap()
+        .expect("admin ativo");
+    assert_eq!(*found.id(), *user.id());
+
     let new_hash = PasswordHash::hash_password("outra-senha-123").unwrap();
     repository
         .update_password(*user.id(), &new_hash)
@@ -493,7 +514,126 @@ async fn admin_user_single_active(pool: PgPool) {
     let other_hash = PasswordHash::hash_password("outra-senha-123").unwrap();
     let other = AdminUser::create(Uuid::new_v4(), other_email, other_hash).unwrap();
 
-    assert!(repository.save(&other).await.is_err());
+    let result = repository.save(&other).await;
+    assert!(result.is_err());
+    assert_eq!(result.errors_message(), "já existe administrador ativo");
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn admin_user_save_maps_unique_email_conflict(pool: PgPool) {
+    let repository = AdminUserRepositorySqlx::new(pool.clone());
+    let existing = admin(&pool, "senha-forte-123").await;
+    sqlx::query("UPDATE identity_access.admin_user SET status = 'inactive' WHERE id = $1")
+        .bind(*existing.id())
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let duplicate = AdminUser::create(
+        Uuid::new_v4(),
+        Email::try_new("admin@example.com").unwrap(),
+        PasswordHash::hash_password("outra-senha-123").unwrap(),
+    )
+    .unwrap();
+
+    let result = repository.save(&duplicate).await;
+    assert!(result.is_err());
+    assert_eq!(result.errors_message(), "e-mail já cadastrado");
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn seed_admin_creates_admin_and_login_works(pool: PgPool) {
+    let app = router(test_state(pool.clone(), Arc::new(FakeMailer::default())));
+    let output = seed_admin(&pool, "Admin@Example.com", "senha-forte-123").await;
+
+    let repository = AdminUserRepositorySqlx::new(pool.clone());
+    let email = Email::try_new("admin@example.com").unwrap();
+    let stored = repository
+        .find_by_email(&email)
+        .await
+        .unwrap()
+        .expect("admin");
+    match output {
+        SeedAdminOutput::Created {
+            admin_user_id,
+            email,
+        } => {
+            assert_eq!(admin_user_id, *stored.id());
+            assert_eq!(email, "admin@example.com");
+        }
+        other => panic!("esperado Created, obtido {other:?}"),
+    }
+    assert!(stored.is_active());
+    assert!(stored.password_hash().value().starts_with("$argon2id$"));
+    assert!(stored.verify_password("senha-forte-123"));
+
+    let raw_hash: String =
+        sqlx::query_scalar("SELECT password_hash FROM identity_access.admin_user WHERE email = $1")
+            .bind("admin@example.com")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(raw_hash.starts_with("$argon2id$"));
+    assert_ne!(raw_hash, "senha-forte-123");
+    assert!(!raw_hash.contains("senha-forte-123"));
+
+    let response = app
+        .oneshot(request(
+            "POST",
+            "/api/auth/login",
+            Some(login_body("senha-forte-123")),
+            None,
+            None,
+        ))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn seed_admin_is_idempotent_and_respects_single_active(pool: PgPool) {
+    let repository = AdminUserRepositorySqlx::new(pool.clone());
+    assert!(repository.find_active().await.unwrap().is_none());
+
+    let first = seed_admin(&pool, "admin@example.com", "senha-forte-123").await;
+    assert!(matches!(first, SeedAdminOutput::Created { .. }));
+    let active = repository
+        .find_active()
+        .await
+        .unwrap()
+        .expect("admin ativo");
+    assert_eq!(active.email().value(), "admin@example.com");
+
+    let second = seed_admin(&pool, "ADMIN@example.com", "outra-senha-123").await;
+    assert_eq!(
+        second,
+        SeedAdminOutput::AlreadyExists {
+            email: "admin@example.com".into()
+        }
+    );
+    let stored = repository
+        .find_by_email(&Email::try_new("admin@example.com").unwrap())
+        .await
+        .unwrap()
+        .expect("admin");
+    assert!(stored.verify_password("senha-forte-123"));
+    assert!(!stored.verify_password("outra-senha-123"));
+
+    let other = seed_admin(&pool, "other@example.com", "outra-senha-123").await;
+    assert_eq!(other, SeedAdminOutput::ActiveAdminExists);
+
+    let total: i64 = sqlx::query_scalar("SELECT count(*) FROM identity_access.admin_user")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(total, 1);
+    let active_count: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM identity_access.admin_user WHERE status = 'active'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(active_count, 1);
 }
 
 #[sqlx::test(migrations = "../../migrations")]

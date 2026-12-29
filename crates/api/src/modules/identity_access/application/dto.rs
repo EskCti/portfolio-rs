@@ -33,6 +33,42 @@ pub struct PasswordResetRequestInput {
     pub email: String,
 }
 
+#[derive(Debug, Clone)]
+pub struct SeedAdminInput {
+    pub email: String,
+    pub password: String,
+}
+
+impl SeedAdminInput {
+    pub fn validate(&self) -> Result<()> {
+        if let Result::Err(errors) = Email::try_new(&self.email) {
+            return Result::Err(errors);
+        }
+        if self.password.trim().is_empty() {
+            return Result::err("senha não pode ser vazia");
+        }
+        if self.password == "123" {
+            return Result::err("senha padrão não é permitida");
+        }
+        if self.password.len() < 8 {
+            return Result::err("senha deve ter no mínimo 8 caracteres");
+        }
+        Result::ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SeedAdminOutput {
+    Created {
+        admin_user_id: EntityId,
+        email: String,
+    },
+    AlreadyExists {
+        email: String,
+    },
+    ActiveAdminExists,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct PasswordResetConfirmInput {
     pub token: String,
@@ -138,5 +174,38 @@ mod tests {
             ..valid.clone()
         };
         assert!(short.validate().is_err());
+    }
+
+    #[test]
+    fn seed_admin_validates_email_and_password() {
+        let valid = SeedAdminInput {
+            email: "Admin@Example.com".into(),
+            password: "senha-forte-123".into(),
+        };
+        assert!(valid.validate().is_ok());
+
+        let invalid_email = SeedAdminInput {
+            email: "invalido".into(),
+            password: "senha-forte-123".into(),
+        };
+        assert!(invalid_email.validate().is_err());
+
+        let default_password = SeedAdminInput {
+            email: "admin@example.com".into(),
+            password: "123".into(),
+        };
+        assert!(default_password.validate().is_err());
+
+        let short = SeedAdminInput {
+            email: "admin@example.com".into(),
+            password: "curta".into(),
+        };
+        assert!(short.validate().is_err());
+
+        let blank = SeedAdminInput {
+            email: "admin@example.com".into(),
+            password: "        ".into(),
+        };
+        assert!(blank.validate().is_err());
     }
 }
