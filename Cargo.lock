@@ -118,6 +118,7 @@ dependencies = [
  "base64 0.22.1",
  "bcrypt",
  "chrono",
+ "clap",
  "cookie",
  "dotenvy",
  "hex",
